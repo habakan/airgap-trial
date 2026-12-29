@@ -2,7 +2,7 @@
 PICO := vendor/bitwasm-signer-pico
 HANKO := vendor/bit-hanko
 
-.PHONY: dist pico hanko check-paths clean
+.PHONY: dist pico hanko sparrow check-paths clean
 
 pico:
 	git -C $(PICO) submodule update --init components/parts
@@ -24,6 +24,12 @@ dist: pico hanko
 	cp -R site/clips dist/
 	touch dist/.nojekyll
 	$(MAKE) check-paths
+
+# Not part of dist: the disk images are too large for GitHub Pages. Run after dist, with Node 24 or later
+sparrow:
+	cd sparrow && pnpm install --frozen-lockfile && node --experimental-wasm-jspi build-image.mjs ../dist/sparrow
+	cp sparrow/index.html dist/sparrow/
+	rm -rf dist/sparrow/unkernel && cp -R sparrow/node_modules/unkernel/dist dist/sparrow/unkernel
 
 # Rust and C builds can embed the builder's home directory, and everything in dist is published
 check-paths:

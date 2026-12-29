@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airgap trial with Sparrow</title>
+<style>
+  body { margin:0; padding:16px; background:#ece9e2; color:#1d1c1a; font:14px/1.5 system-ui, sans-serif; }
+  h1 { margin:0; font-size:18px; }
+  p { margin:4px 0; }
+  ol { margin:4px 0 12px; padding-left:20px; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 440px; gap:16px; align-items:start; }
+  #qr { display:block; width:100%; background:#000; border-radius:8px; outline-offset:2px; }
+  #signer { width:100%; height:560px; border:0; }
+  #seed { width:200px; height:200px; image-rendering:pixelated; }
+  button[aria-pressed="true"] { background:#1d1c1a; color:#fff; }
+</style>
+</head>
+<body>
+<h1>Airgap trial with Sparrow</h1>
+<p>Signet and public test seeds only. Sparrow runs offline in a Linux guest in this page, and meets the signer only through QR codes. <strong id="status" role="status">Starting…</strong></p>
+<ol>
+  <li>On the signer, press SELECT on "Scan SeedQR".</li>
+  <li>In Sparrow, choose File &gt; Show PSBT as QR. Switch the signer's camera to Sparrow and press SELECT on "Scan PSBT".</li>
+  <li>Check the transaction on the signer and sign it.</li>
+  <li>In Sparrow, close the QR code and press Ctrl+U to scan the signer's display.</li>
+</ol>
+<main>
+  <!-- The signer reports a camera only if its parent page has an element with this id -->
+  <canvas id="qr" width="1280" height="800" tabindex="0" aria-label="Sparrow"></canvas>
+  <section>
+    <div role="group" aria-label="What the signer's camera sees">Signer camera:
+      <button type="button" data-subject="seed" aria-pressed="true">SeedQR</button>
+      <button type="button" data-subject="screen" aria-pressed="false">Sparrow</button>
+    </div>
+    <iframe id="signer" title="Signer" src="../signer.html"></iframe>
+    <canvas id="seed" width="232" height="232" aria-label="Public test SeedQR"></canvas>
+  </section>
+</main>
+<script type="module">
+import { BTN_LEFT, BTN_MIDDLE, BTN_RIGHT, createKernel, domCodeToLinux, rgbaToI420, rgbaToNv12, rgbaToYuyv } from "./unkernel/web.mjs";
+import createSendSupport from "../send_support.js";
+
+const screen = document.getElementById("qr"), seed = document.getElementById("seed"), signer = document.getElementById("signer");
+const status = document.getElementById("status");
+const started = performance.now();
+const say = text => { status.textContent = `${text} (${Math.round((performance.now() - started) / 1000)} s)`; };
+
+function paintQr(support, text, target) {
+  const bytes = new TextEncoder().encode(`${text}\0`), ptr = support._malloc(bytes.length);
+  support.HEAPU8.set(bytes, ptr);
+  const size = support._qr_start(ptr), scale = Math.floor(target.width / (size + 8)), offset = (target.width - scale * size) >> 1;
+  const context = target.getContext("2d");
+  context.fillStyle = "#fff"; context.fillRect(0, 0, target.width, target.height);
+  context.fillStyle = "#000";
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+    if (support._qr_module(x, y)) context.fillRect(offset + x * scale, offset + y * scale, scale, scale);
+  support._free(ptr);
+}
+paintQr(await createSendSupport(), "0000".repeat(11) + "0003", seed);
+
+let subject = "seed";
+for (const button of document.querySelectorAll("[data-subject]")) button.addEventListener("click", () => {
+  subject = button.dataset.subject;
+  for (const other of document.querySelectorAll("[data-subject]")) other.setAttribute("aria-pressed", other === button);
+});
+
+// The signer renders its parent page through html2canvas to get camera frames; this gives it the chosen subject instead
+window.html2canvas = async () => {
+  const view = signer.contentWindow.Module.cameraFrameRect();
+  const page = Object.assign(document.createElement("canvas"), { width: innerWidth, height: innerHeight });
+  const context = page.getContext("2d", { willReadFrequently: true });
+  context.fillStyle = "#fff"; context.fillRect(0, 0, page.width, page.height);
+  if (subject === "seed") context.drawImage(seed, view.left + (view.width - view.height) / 2, view.top, view.height, view.height);
+  else context.drawImage(screen, 240, 100, 800, 600, view.left, view.top, view.width, view.height);
+  return page;
+};
+
+// Sparrow's webcam sees the signer's display
+const shot = Object.assign(document.createElement("canvas"), { width: 1, height: 1 });
+const shotContext = shot.getContext("2d", { willReadFrequently: true });
+const convert = { YUYV: rgbaToYuyv, NV12: rgbaToNv12, I420: rgbaToI420 };
+let shotFrame = null, shotKey = "", shotAt = 0;
+const camera = {
+  read(out, { pixelFormat, width, height, bytes }) {
+    const lcd = signer.contentDocument?.getElementById("lcd"), now = performance.now(), key = `${pixelFormat} ${width}x${height}`;
+    if (!lcd || !convert[pixelFormat]) return false;
+    if (key !== shotKey || now - shotAt > 100) {
+      if (key !== shotKey) { shot.width = width; shot.height = height; shotFrame = new Uint8Array(bytes); }
+      shotContext.imageSmoothingEnabled = false;
+      shotContext.fillStyle = "#fff"; shotContext.fillRect(0, 0, width, height);
+      const side = Math.floor(height * 0.8);
+      shotContext.drawImage(lcd, (width - side) >> 1, (height - side) >> 1, side, side);
+      convert[pixelFormat](shotContext.getImageData(0, 0, width, height).data, width, height, shotFrame);
+      shotKey = key; shotAt = now;
+    }
+    out.set(shotFrame);
+    return true;
+  },
+};
+
+try {
+  const vm = window.vm = await createKernel({
+    worker: true, cpus: 4, memoryMiB: 1024, display: { width: screen.width, height: screen.height }, camera,
+    distro: new URL("debian.erofs", location.href).href,
+    disks: [{ kind: "http", url: new URL("sparrow.img", location.href).href }],
+    log: line => console.log(line),
+  });
+  say("Linux is up, starting Sparrow");
+  let output = "", launched = false, ready = false;
+  vm.onOutput(bytes => {
+    if (ready) return;
+    output += new TextDecoder().decode(bytes);
+    if (!launched && output.includes("user@")) {
+      launched = true;
+      vm.write("sudo sh /opt/trial/start.sh\n");
+    }
+    if (output.includes("sparrow-ready")) {
+      ready = true;
+      say("Sparrow is ready");
+    }
+  });
+  vm.exited.then(({ reason }) => say(`The guest stopped: ${reason}`));
+
+  const context = screen.getContext("2d", { willReadFrequently: true });
+  setInterval(() => {
+    const frame = vm.frame();
+    if (!frame) return;
+    if (screen.width !== frame.width || screen.height !== frame.height) { screen.width = frame.width; screen.height = frame.height; }
+    context.putImageData(new ImageData(frame.data, frame.width, frame.height), 0, 0);
+  }, 66);
+
+  const buttons = [BTN_LEFT, BTN_MIDDLE, BTN_RIGHT];
+  const point = event => {
+    const rect = screen.getBoundingClientRect();
+    vm.evdev.moveTo((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+  };
+  screen.addEventListener("pointermove", point);
+  screen.addEventListener("pointerdown", event => { screen.focus(); screen.setPointerCapture(event.pointerId); point(event); vm.evdev.tabletButton(buttons[event.button], true); });
+  screen.addEventListener("pointerup", event => { point(event); vm.evdev.tabletButton(buttons[event.button], false); });
+  screen.addEventListener("contextmenu", event => event.preventDefault());
+  screen.addEventListener("wheel", event => { event.preventDefault(); vm.evdev.tabletWheel(-Math.sign(event.deltaY)); }, { passive: false });
+  screen.addEventListener("blur", () => vm.evdev.releaseAll());
+  for (const type of ["keydown", "keyup"]) screen.addEventListener(type, event => {
+    const key = domCodeToLinux(event.code);
+    if (!key) return;
+    event.preventDefault();
+    vm.evdev.key(key, type === "keydown");
+  });
+} catch (error) {
+  say(`Could not start Linux: ${error instanceof Error ? error.message : error}`);
+}
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ The page is a demo wallet with a signer beside it, either Pico or BitHanko. The 
 | `site/index.html` | The trial page |
 | `vendor/bitwasm-signer-pico` | Firmware built for the browser, embedded as the signer |
 | `vendor/bit-hanko` | The BitHanko testnet demo, embedded as the other signer |
+| `sparrow` | Experimental page with Sparrow as the wallet, built separately |
 
 Only testnet builds belong in `dist`. The installable BitHanko web app stays out, because it holds real seeds.
 
@@ -34,6 +35,17 @@ python3 -m http.server -d dist
 ```
 
 The build fails if a local path ends up in `dist`.
+
+## With Sparrow (experimental)
+
+`sparrow/` runs the unmodified Linux build of [Sparrow](https://sparrowwallet.com) in the page, on [unkernel](https://github.com/pithings/unkernel), and passes QR codes between it and the Pico. Sparrow is offline and opens a fixed demo PSBT that spends a coin that does not exist, so nothing can be broadcast.
+
+It is not on the public page: the disk images are about 900 MB. With Node 24 or later, after `make`:
+
+```sh
+make sparrow
+node sparrow/serve.mjs dist   # then open http://localhost:8000/sparrow/
+```
 
 ## Walkthrough video
 
