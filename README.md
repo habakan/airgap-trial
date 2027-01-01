@@ -1,6 +1,6 @@
 # Airgap trial
 
-Try an air-gapped Bitcoin transaction in the browser, on signet, with a public test seed. Never use it for coins with value.
+Try an air-gapped Bitcoin transaction in the browser with a public test seed, on [Mutinynet](https://mutinynet.com/), a signet with a block about every 30 seconds. Never use it for coins with value.
 
 **[Open the trial](https://habakan.github.io/airgap-trial/)** · [with BitHanko](https://habakan.github.io/airgap-trial/?signer=bit-hanko) · [with SeedSigner](https://habakan.github.io/airgap-trial/?signer=seedsigner) · [with Goldfish](https://habakan.github.io/airgap-trial/?signer=goldfish)
 
@@ -8,7 +8,11 @@ Try an air-gapped Bitcoin transaction in the browser, on signet, with a public t
 |---|---|
 | <img src="docs/walkthrough-pico.gif" alt="Walkthrough with the Pico signer" width="400"> | <img src="docs/walkthrough-bit-hanko.gif" alt="Walkthrough with BitHanko" width="400"> |
 
-Both walkthroughs stop before broadcasting, and play at 1.5× speed.
+| SeedSigner | Goldfish |
+|---|---|
+| <img src="docs/walkthrough-seedsigner.gif" alt="Walkthrough with SeedSigner" width="400"> | <img src="docs/walkthrough-goldfish.gif" alt="Walkthrough with Goldfish" width="400"> |
+
+The walkthroughs stop before broadcasting, and play at 1.5× speed.
 
 The page is a demo wallet with a signer beside it: Pico, BitHanko, SeedSigner or [Goldfish](https://goldfish.getalby.com/), Alby's signer. The two exchange the transaction only as QR codes. The BitHanko demo itself is not modified: the page answers its camera request with whatever part of the wallet's QR is inside the phone's aiming frame, and decodes the signed QR it displays.
 
@@ -56,7 +60,7 @@ cd walkthrough && pnpm install
 CHROME=<path to a Chromium binary> node record.mjs pico http://localhost:8000/   # or bit-hanko
 ```
 
-With `CLIPS=1` it hides the captions and writes where each step happens; `node clips.mjs pico` then cuts the short clips the page's guide plays into `site/clips/`. The video lands in `walkthrough/out/`; the GIFs in `docs/` were made from it with ffmpeg at 640 px and 6 fps. The run needs a confirmed UTXO on one of the test wallets.
+With `CLIPS=1` it hides the captions and writes where each step happens; `node clips.mjs pico` then cuts the short clips the page's guide plays into `site/clips/`. The video lands in `walkthrough/out/`; the GIFs in `docs/` were made from it with ffmpeg at 640 px and 6 fps. The run needs a confirmed UTXO on one of the test wallets; `mutinynet-cli onchain <address>` gets one from the [faucet](https://faucet.mutinynet.com/).
 
 ## Hosting
 
