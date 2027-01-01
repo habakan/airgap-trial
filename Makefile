@@ -3,11 +3,12 @@ PICO := vendor/bitwasm-signer-pico
 HANKO := vendor/bit-hanko
 CORE := sparrow-core/target
 GOLDFISH := vendor/goldfish/firmware
+SEEDSIGNER := vendor/seedsigner-pico
 # make 3.81, which macOS ships, picks the wrong pattern rule in Goldfish's makefile
 GMAKE ?= $(shell command -v gmake || echo make)
 MVN ?= mvn
 
-.PHONY: dist pico hanko goldfish core check-paths clean
+.PHONY: dist pico hanko goldfish seedsigner core check-paths clean
 
 pico:
 	git -C $(PICO) submodule update --init components/parts
@@ -31,6 +32,20 @@ goldfish:
 	  -sMODULARIZE=1 -sEXPORT_NAME=Signer -sENVIRONMENT=web -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAPU16 -sFILESYSTEM=0 \
 	  -sEXPORTED_FUNCTIONS=_main,__Z10ui_currentv"
 
+# The steps and versions in seedsigner-pico's pico/README.md
+seedsigner:
+	git -C $(SEEDSIGNER) submodule update -q --init --depth 1 pico/third_party/micropython-pil src/seedsigner/resources/seedsigner-translations
+	cd $(SEEDSIGNER) && { [ -d .venv ] || { uv venv -q -p 3.12 .venv && uv pip install -q -p .venv/bin/python -r requirements.txt && \
+	  uv pip install -q -p .venv/bin/python babel==2.16.0 setuptools; }; }
+	cd $(SEEDSIGNER) && .venv/bin/python setup.py -q compile_catalog
+	$(call fetch,$(SEEDSIGNER)/build/micropython,https://github.com/micropython/micropython.git,0fd6c573ea815774668bbb16b8e197c8822368b2)
+	git -C $(SEEDSIGNER)/build/micropython submodule update -q --init --depth 1 lib/micropython-lib lib/pico-sdk lib/mbedtls
+	$(call fetch,$(SEEDSIGNER)/build/bitwasm-signer,https://github.com/habakan/bitwasm-signer.git,5cd14a1e166045a037c5585f5f24b813c6695e48)
+	[ -d $(SEEDSIGNER)/build/bitwasm-signer/third_party ] || $(MAKE) -C $(SEEDSIGNER)/build/bitwasm-signer deps wamr-deps
+	$(MAKE) -C $(SEEDSIGNER)/build/micropython/mpy-cross
+	$(MAKE) -C $(SEEDSIGNER)/pico web BITWASM_SIGNER=$(abspath $(SEEDSIGNER)/build/bitwasm-signer)
+	cd $(SEEDSIGNER) && .venv/bin/python pico/release/notices.py build/micropython build/bitwasm-signer > build/NOTICES.txt
+
 # TeaVM lacks writeBytes, and drongo's JNI and logging classes are replaced by those in sparrow-core/src
 core:
 	rm -rf $(CORE) && mkdir -p $(CORE)/drongo
@@ -41,8 +56,8 @@ core:
 	$(MVN) -q -B -f sparrow-core/pom.xml process-classes
 	cd sparrow-core && node test.mjs
 
-dist: pico hanko goldfish core
-	rm -rf dist && mkdir -p dist/bit-hanko dist/goldfish
+dist: pico hanko goldfish seedsigner core
+	rm -rf dist && mkdir -p dist/bit-hanko dist/goldfish dist/seedsigner
 	W=$(PICO)/build/web-signet; for f in signer.html send_support.js send_support.wasm \
 	  jsQR.min.js jsQR-LICENSE.txt html2canvas.min.js html2canvas-LICENSE.txt; do cp $$W/$$f dist/; done
 	cp site/index.html site/goldfish.html dist/
@@ -50,6 +65,10 @@ dist: pico hanko goldfish core
 	cat vendor/goldfish/LICENSE $(GOLDFISH)/lib/quirc/LICENSE $(GOLDFISH)/src/app/fonts/LICENSE-*.txt $(DEPS)/lvgl/LICENCE.txt \
 	  $(DEPS)/libwally-core/LICENSE $(DEPS)/libwally-core/src/secp256k1/COPYING > dist/goldfish/LICENSE.txt
 	cp -R $(HANKO)/dist-web/. dist/bit-hanko/
+	W=$(SEEDSIGNER)/build/pico/web/public/device; for f in index.html jsQR.js jsQR-LICENSE micropython.mjs micropython.wasm; do cp $$W/$$f dist/seedsigner/; done
+	cp $(SEEDSIGNER)/build/NOTICES.txt dist/seedsigner/LICENSE.txt
+# Testnet from the start, and no demo QR codes standing in for the camera
+	perl -0pi -e 's|const inject = await fetch.*?\nif \(inject\.ok\).*?\n|mp.FS.writeFile("/settings.json", JSON.stringify({ network: "T" }));\n|s or die "settings"' dist/seedsigner/index.html
 	cp -R site/clips dist/
 	cp $(CORE)/web/sparrow-core.wasm dist/
 	cat sparrow-core/THIRD-PARTY.txt vendor/drongo/LICENSE > dist/sparrow-core-LICENSE.txt

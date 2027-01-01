@@ -10,3 +10,6 @@
 [submodule "vendor/goldfish"]
 	path = vendor/goldfish
 	url = https://github.com/getAlby/goldfish
+[submodule "vendor/seedsigner-pico"]
+	path = vendor/seedsigner-pico
+	url = https://github.com/habakan/seedsigner-pico

@@ -2,7 +2,7 @@
 
 Try an air-gapped Bitcoin transaction in the browser, on signet, with a public test seed. Never use it for coins with value.
 
-**[Open the trial](https://habakan.github.io/airgap-trial/)** · [with BitHanko](https://habakan.github.io/airgap-trial/?signer=bit-hanko) · [with Goldfish](https://habakan.github.io/airgap-trial/?signer=goldfish)
+**[Open the trial](https://habakan.github.io/airgap-trial/)** · [with BitHanko](https://habakan.github.io/airgap-trial/?signer=bit-hanko) · [with SeedSigner](https://habakan.github.io/airgap-trial/?signer=seedsigner) · [with Goldfish](https://habakan.github.io/airgap-trial/?signer=goldfish)
 
 | Pico | BitHanko |
 |---|---|
@@ -10,7 +10,9 @@ Try an air-gapped Bitcoin transaction in the browser, on signet, with a public t
 
 Both walkthroughs stop before broadcasting, and play at 1.5× speed.
 
-The page is a demo wallet with a signer beside it: Pico, BitHanko or [Goldfish](https://goldfish.getalby.com/), Alby's signer. The two exchange the transaction only as QR codes. The BitHanko demo itself is not modified: the page answers its camera request with whatever part of the wallet's QR is inside the phone's aiming frame, and decodes the signed QR it displays.
+The page is a demo wallet with a signer beside it: Pico, BitHanko, SeedSigner or [Goldfish](https://goldfish.getalby.com/), Alby's signer. The two exchange the transaction only as QR codes. The BitHanko demo itself is not modified: the page answers its camera request with whatever part of the wallet's QR is inside the phone's aiming frame, and decodes the signed QR it displays.
+
+SeedSigner is [seedsigner-pico](https://github.com/habakan/seedsigner-pico), an unofficial port of SeedSigner's Python to the Pico 2, running in the browser on MicroPython. It starts on testnet here. It is not affiliated with the SeedSigner project.
 
 Goldfish runs its own unmodified firmware, built for the browser from Alby's repository. `site/goldfish.html` replaces the page that Goldfish ships for it, so that the camera sees the wallet instead of sample pictures. The case is redrawn, and this trial is not affiliated with Alby. Real Goldfish and BitHanko cameras face away from the screen; here the camera looks to the left.
 
@@ -27,6 +29,7 @@ The wallet's layout, labels and signing steps follow Sparrow 2.5.7, so what you 
 | `vendor/drongo` | Sparrow's Bitcoin library |
 | `vendor/bitwasm-signer-pico` | Firmware built for the browser, embedded as the signer |
 | `vendor/bit-hanko` | The BitHanko testnet demo, embedded as another signer |
+| `vendor/seedsigner-pico` | SeedSigner on the Pico, and its page for the browser |
 | `vendor/goldfish`, `site/goldfish.html` | Goldfish's firmware, and the page that runs it here |
 
 Only testnet builds belong in `dist`. The installable BitHanko web app stays out, because it holds real seeds.
