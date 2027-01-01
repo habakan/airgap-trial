@@ -14,7 +14,7 @@ The page is a demo wallet with a signer beside it, either Pico or BitHanko. The 
 
 The wallet exchanges and checks PSBTs with Sparrow's own code. Sparrow's libraries, drongo at the commit Sparrow 2.5.7 uses and hummingbird 1.7.6, are compiled from Java to WebAssembly with TeaVM. They split the PSBT into the animated QR, reassemble the signed one, and verify its signatures before the page offers to broadcast. The rest of the wallet is not Sparrow: building the transaction, the camera and the screens belong to this page. Taproot signatures are not supported, because drongo verifies them with a native library.
 
-The wallet's layout, labels and signing steps follow Sparrow 2.5.7, so what you learn here carries over to it. It is a redrawn demo, not affiliated with Sparrow Wallet, and leaves out what it does not support. The recordings above show an earlier layout.
+The wallet's layout, labels and signing steps follow Sparrow 2.5.7, so what you learn here carries over to it. It is a redrawn demo, not affiliated with Sparrow Wallet, and leaves out what it does not support.
 
 ## Layout
 

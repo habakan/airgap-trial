@@ -260,10 +260,10 @@ button:disabled { opacity:.45; cursor:default; }
   <div class="onboarding-action"><strong>次にすること</strong><p id="onboarding-instruction" aria-live="polite">残高と取引履歴を確認できます。送金は「Send」から始めます。</p></div>
 </section>
 <div class="flow">
-  <div class="wallet-laptop" id="wallet-laptop" role="group" aria-label="Bitwasm WalletのノートPC">
+  <div class="wallet-laptop" id="wallet-laptop" role="group" aria-label="デモウォレットのノートPC">
   <span class="wallet-camera-lens" id="wallet-camera-lens" aria-hidden="true"></span>
   <form id="form" class="wallet-app">
-    <div class="titlebar" title="フレームをドラッグしてWalletを移動"><span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Bitwasm Wallet</span><small class="wallet-mode">WATCH ONLY</small></div>
+    <div class="titlebar" title="フレームをドラッグしてWalletを移動"><span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Sparrow風デモ</span><small class="wallet-mode">WATCH ONLY</small></div>
     <div class="wallet-tabs">
       <span class="wallet-tab" data-active="true"><button type="button" id="tab-wallet"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><span id="wallet-title-name">テストウォレット A</span></button></span>
       <span class="wallet-tab" id="tab-tx" hidden><button type="button" id="open-tx"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span id="tab-tx-name"></span></button><button type="button" id="close-tx" aria-label="取引を閉じる">×</button></span>
@@ -730,9 +730,9 @@ const translationPairs = [
   ["公開テストウォレットのSeedQR", "SeedQR for the public test wallet"],
   ["公開デモSeedQRの送金元アドレスが一致しません。", "The source address does not match the public Demo SeedQR."],
   ["公開テストシードです。価値のあるコインには使用しないでください。", "This is a public test seed. Do not use it with coins that have value."],
-  ["Bitwasm WalletのノートPC", "Bitwasm Wallet laptop"],
+  ["デモウォレットのノートPC", "Demo wallet laptop"],
+  ["Sparrow風デモ", "Sparrow-style demo"],
   ["フレームをドラッグしてWalletを移動", "Drag the frame to move the wallet"],
-  ["Bitwasm Wallet · 送金（watch only）", "Bitwasm Wallet · Send (watch only)"],
   ["1 / 4 · 監視専用ウォレット", "1 / 4 · WATCH-ONLY WALLET"],
   ["ウォレットを確認", "Check wallet"],
   ["送金元アドレスは設定済みです。SeedQR読込後に照合します。", "The source address is prefilled and will be checked after the SeedQR is scanned."],
@@ -761,7 +761,6 @@ const translationPairs = [
   ["Walletの仮想カメラ映像", "Wallet virtual camera view"],
   ["4 / 4 · ブロードキャスト", "4 / 4 · BROADCAST"],
   ["signetへブロードキャスト", "Broadcast to Signet"],
-  ["Bitwasm Wallet · ブラウザデモ · 公開テストシード", "Bitwasm Wallet · Browser demo · Public test seed"],
   ["bitwasm-signer-pico ハードウェアウォレット", "bitwasm-signer-pico hardware wallet"],
   ["HWWカメラ 照射範囲", "HWW camera beam"],
   ["PCカメラ 照射範囲", "PC camera beam"],
