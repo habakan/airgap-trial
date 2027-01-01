@@ -45,60 +45,80 @@ a { color:inherit; }
 .wallet-laptop::after { content:""; display:block; height:24px; margin:0 -12px; border:1px solid #aaa8a2; border-top:0; border-radius:0 0 10px 10px; clip-path:polygon(0 0,100% 0,96% 100%,4% 100%); background:linear-gradient(#b9b7b1,#deddd8) center 3px / 78% 8px no-repeat,linear-gradient(#aaa8a2,#aaa8a2) center 13px / 22% 7px no-repeat,linear-gradient(#c8c6c0,#e2e1dc 52%,#b8b6b0); box-shadow:inset 0 3px 0 #c1bfb9,0 7px 14px #15130f20; }
 .wallet-laptop.dragging, .wallet-laptop.dragging * { user-select:none; }
 .wallet-laptop.dragging { z-index:2; cursor:grabbing; filter:drop-shadow(0 14px 14px #15130f38); }
-.wallet-app { display:flex; flex-direction:column; height:540px; position:relative; padding:0; overflow:hidden; border:9px solid #292a2b; border-bottom-width:11px; border-radius:16px 16px 7px 7px; background:var(--panel); box-shadow:0 3px 8px #15130f24; }
-.titlebar { flex:none; height:44px; padding:0 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; background:#e9e7e2; color:#34322f; border-bottom:1px solid #d1cec7; font-size:13px; font-weight:650; cursor:grab; touch-action:none; user-select:none; }
-.titlebar > span:nth-child(2) { white-space:nowrap; }
-.wallet-mode { margin-left:5px; color:#77736c; font-size:9px; font-weight:600; }
+.wallet-app { display:flex; flex-direction:column; height:600px; position:relative; padding:0; overflow:hidden; border:9px solid #292a2b; border-bottom-width:11px; border-radius:16px 16px 7px 7px; background:var(--panel); box-shadow:0 3px 8px #15130f24; }
+.titlebar { flex:none; height:30px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--sp-title); color:var(--sp-fg); border-bottom:1px solid var(--sp-line); font-size:12px; font-weight:600; cursor:grab; touch-action:none; user-select:none; }
 .titlebar:active { cursor:grabbing; }
+.titlebar > span:nth-child(2) { white-space:nowrap; }
+.wallet-mode { color:var(--sp-muted); font-size:9px; font-weight:600; }
 .window-lights { display:flex; gap:6px; }
 .window-lights i { width:10px; height:10px; display:block; border-radius:50%; background:#ed6a5e; }
 .window-lights i:nth-child(2) { background:#f4bf50; }
 .window-lights i:nth-child(3) { background:#61c454; }
-.network-badge { padding:3px 8px; border-radius:20px; background:#d8e8db; color:#285932; font-size:11px; }
+/* Colors and proportions follow Sparrow 2.5.7's wallet.css and darktheme.css */
+.wallet-app { --sp-title:#e8e8e8; --sp-bg:#f4f4f4; --sp-field:#fff; --sp-fg:#383a42; --sp-muted:#696c77; --sp-line:#c8c8c8; --sp-side:#3da0e3; --sp-side-on:#1b7aba; --sp-default:#1e88cf; --sp-error:#ca1243; --sp-ok:#50a14f; color:var(--sp-fg); background:var(--sp-bg); }
+@media (prefers-color-scheme: dark) { .wallet-app { --sp-title:#2b2d2f; --sp-bg:#3b3e42; --sp-field:#26282b; --sp-fg:#d3d3d3; --sp-muted:#a0a1a7; --sp-line:#55585c; --sp-side:#2284bb; --sp-side-on:#126da8; --sp-default:#1e88cf; --sp-error:#e06c75; --sp-ok:#98c379; } }
+.wallet-app p, .wallet-app .hint { color:var(--sp-muted); }
+.wallet-app .icon { width:1em; height:1em; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.wallet-tabs { display:flex; flex:none; align-items:stretch; height:32px; padding:0 8px 0 4px; gap:3px; border-bottom:1px solid var(--sp-line); background:var(--sp-title); font-size:12px; }
+.wallet-tabs button { display:flex; align-items:center; gap:6px; padding:0 10px; border-radius:0; background:transparent; color:var(--sp-muted); font-size:12px; font-weight:500; }
+.wallet-tab { display:flex; margin-top:4px; border:1px solid var(--sp-line); border-bottom:0; border-radius:4px 4px 0 0; }
+.wallet-tab[hidden] { display:none; }
+.wallet-tab[data-active="true"] { background:var(--sp-bg); }
+.wallet-tab[data-active="true"] button { color:var(--sp-fg); }
+.wallet-tabs #close-tx { padding:0 8px 0 2px; font-size:15px; }
+.network-badge { margin-left:auto; align-self:center; color:var(--sp-muted); }
 .wallet-body { display:flex; flex:1; min-height:0; overflow:hidden; }
-.wallet-nav { display:flex; flex:0 0 104px; flex-direction:column; gap:3px; padding:8px 6px; border-right:1px solid var(--line); background:var(--bg); }
-.wallet-nav button { display:flex; min-height:40px; flex-direction:column; justify-content:center; padding:5px 8px; border-radius:6px; background:transparent; color:var(--muted); text-align:left; }
-.wallet-nav button[aria-current="page"] { border-left:3px solid #347448; background:var(--panel); color:var(--fg); }
-.wallet-nav span { font-size:12px; font-weight:700; }
-.wallet-nav small { font-size:10px; font-weight:400; }
-.wallet-main { display:flex; flex:1; min-width:0; min-height:0; padding:12px; }
-.wallet-screen { display:flex; flex:1; flex-direction:column; min-width:0; min-height:0; overflow-x:hidden; overflow-y:auto; }
-.wallet-screen[hidden] { display:none; }
-.wallet-screen h2 { margin:0 0 4px; font-size:17px; }
-.wallet-screen > .hint { margin:0 0 7px; }
-.wallet-address-value { display:block; padding:8px; border:1px solid var(--line); border-radius:7px; background:var(--bg); font:12px/1.5 ui-monospace,monospace; overflow-wrap:anywhere; user-select:all; }
-.wallet-address-actions { display:flex; gap:7px; margin:7px 0; }
-.wallet-address-actions button { padding:7px 10px; font-size:12px; }
-.balance-card { margin:8px 0; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--bg); }
-.balance-card span,.balance-card small { display:block; color:var(--muted); font-size:12px; }
-.balance-card strong { display:block; margin:4px 0; font:700 22px/1.3 ui-monospace,monospace; }
-.wallet-data-list { display:grid; gap:6px; margin:6px 0 0; padding:0; list-style:none; }
-.wallet-data-row { display:flex; min-width:0; justify-content:space-between; align-items:center; gap:10px; padding:8px; border:1px solid var(--line); border-radius:7px; background:var(--panel); }
-.wallet-data-row > div { min-width:0; }
-.wallet-data-row strong,.wallet-data-row small { display:block; overflow-wrap:anywhere; }
-.wallet-data-row strong { font:650 12px/1.4 ui-monospace,monospace; }
-.wallet-data-row small { color:var(--muted); font-size:10px; }
-.wallet-data-row a { flex:none; color:#285932; font-size:11px; }
-.wallet-section-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.wallet-section-head button { flex:none; padding:6px 9px; font-size:11px; }
-.wallet-receive-layout { display:grid; grid-template-columns:minmax(0,1fr) 160px; gap:10px; align-items:center; margin-top:8px; }
-#receive-qr { width:100%; max-width:160px; height:auto; justify-self:center; border:6px solid #fff; background:#fff; image-rendering:pixelated; }
-.wallet-settings-card { margin:7px 0; padding:9px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
-.wallet-settings-card strong,.wallet-settings-card small { display:block; }
-.wallet-settings-card small { margin-top:3px; color:var(--muted); overflow-wrap:anywhere; }
-.wallet-statusbar { flex:none; padding:8px 14px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; }
+.wallet-nav { display:flex; flex:0 0 112px; flex-direction:column; background:var(--sp-side); }
+.wallet-nav[hidden], .tx-tree[hidden] { display:none; }
+.wallet-nav button { display:flex; flex:1; min-height:0; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:4px; border-radius:0; background:transparent; color:#fff; font-size:12px; font-weight:500; }
+.wallet-nav button:hover { background:#ffffff1c; }
+.wallet-nav button[aria-current="page"] { background:linear-gradient(to right,var(--sp-side),var(--sp-side-on)); }
+.wallet-nav .icon { font-size:20px; }
+.tx-tree { flex:0 0 150px; margin:0; padding:6px; overflow:auto; border-right:1px solid var(--sp-line); background:var(--sp-field); list-style:none; font-size:11px; line-height:1.9; }
+.tx-tree ul { margin:0; padding-left:14px; list-style:none; }
+.tx-tree li { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tx-tree code { font:11px ui-monospace,monospace; }
+.wallet-main { display:flex; flex:1; min-width:0; min-height:0; }
+.wallet-screen { display:flex; flex:1; flex-direction:column; min-width:0; min-height:0; padding:14px 18px; overflow-x:hidden; overflow-y:auto; }
+.wallet-screen[hidden], .wallet-screen [hidden] { display:none; }
+.wallet-screen h2 { margin:0 0 8px; font-size:16px; font-weight:400; }
+.wallet-screen hr { width:100%; margin:10px 0; border:0; border-top:1px solid var(--sp-line); }
+.wallet-app button.sp { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px; border:1px solid var(--sp-line); border-radius:3px; background:var(--sp-field); color:var(--sp-fg); font-size:12px; font-weight:500; }
+.wallet-app button.sp.default { border-color:var(--sp-default); background:var(--sp-default); color:#fff; }
+.wallet-app button:focus-visible, .wallet-app input:focus-visible { outline:2px solid #f4bf50; outline-offset:-2px; }
+.sp-field { display:grid; grid-template-columns:92px minmax(0,1fr); gap:8px; align-items:center; min-height:30px; font-size:13px; }
+.sp-field > label, .sp-field > span:first-child { margin:0; color:var(--sp-fg); font-weight:400; }
+.sp-field code, .sp-mono { font:12px/1.5 ui-monospace,monospace; overflow-wrap:anywhere; }
+.sp-field input { padding:5px 8px; border-color:var(--sp-line); border-radius:3px; background:var(--sp-field); color:var(--sp-fg); font-size:12px; }
+.sp-input { display:flex; align-items:center; gap:8px; }
+.sp-input input { width:140px; min-width:0; }
+.sp-table { width:100%; margin-top:8px; border:1px solid var(--sp-line); border-collapse:collapse; background:var(--sp-field); font-size:12px; }
+.sp-table th { padding:4px 8px; border-bottom:1px solid var(--sp-line); background:var(--sp-title); font-weight:400; text-align:left; }
+.sp-table td { padding:4px 8px; font:12px/1.5 ui-monospace,monospace; overflow-wrap:anywhere; }
+.sp-table tr:nth-child(even) td { background:#8080801a; }
+.sp-table .number { text-align:right; white-space:nowrap; }
+.sp-table a { color:var(--sp-default); }
+.diagram { display:block; flex:none; width:100%; max-height:170px; margin:4px auto; color:var(--sp-fg); }
+.diagram path { fill:none; stroke:var(--sp-muted); }
+.diagram text { fill:currentColor; font:12px ui-monospace,monospace; }
+.wallet-screen-actions { display:flex; flex:none; justify-content:flex-end; align-items:center; gap:8px; margin-top:auto; padding-top:8px; }
+.wallet-app button.sp.wide { width:100%; min-height:48px; }
+.signature-bar { position:relative; height:24px; margin:4px 0 10px; border:1px solid var(--sp-line); border-radius:3px; background:var(--sp-field); font-size:11px; line-height:22px; text-align:center; }
+.signature-bar[data-signed="true"] { border-color:var(--sp-ok); background:color-mix(in srgb,var(--sp-ok) 35%,var(--sp-field)); }
+.sign-buttons { display:flex; }
+.wallet-app .sign-buttons button.sp { flex:1; flex-direction:column; min-height:58px; border-radius:0; }
+.sign-buttons .sp + .sp { border-left:0; }
+.sign-buttons .icon, #broadcast .icon { font-size:20px; }
+.sp-dialog { align-items:center; background:#0003; }
+.sp-dialog > div { display:flex; flex:1; flex-direction:column; width:min(100%,430px); min-height:0; padding:12px; overflow-y:auto; border:1px solid var(--sp-line); border-radius:6px; background:var(--sp-bg); box-shadow:0 8px 24px #0005; }
+.wallet-qr-panel h3 { margin:0; font-size:14px; }
+.wallet-receive-layout { display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:12px; align-items:start; }
+#receive-qr { width:100%; height:auto; border:6px solid #fff; background:#fff; image-rendering:pixelated; }
+.wallet-statusbar { flex:none; padding:6px 12px; border-top:1px solid var(--sp-line); background:var(--sp-title); color:var(--sp-muted); font-size:11px; }
 label { display:block; font-weight:650; margin:12px 0 5px; }
 label:first-child { margin-top:0; }
 input,textarea { display:block; width:100%; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--fg); padding:10px; font:14px/1.4 ui-monospace,monospace; }
 .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.wallet-screen-actions { display:flex; flex:none; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:8px; }
-.wallet-screen-actions button { flex:none; }
-.wallet-qr-panel { margin-top:16px; padding:12px; border:1px solid var(--line); border-radius:9px; background:var(--bg); }
-.wallet-screen .wallet-qr-panel { min-width:0; min-height:0; margin:0; padding:8px; overflow:hidden; }
-.wallet-screen .wallet-qr-panel h3 { font-size:13px; }
-.wallet-screen .wallet-qr-panel .hint { font-size:11px; line-height:1.35; margin:3px 0; }
-.wallet-qr-panel h3 { margin:0; font-size:14px; }
-.wallet-qr-panel[hidden], #qr-actions[hidden] { display:none; }
 .seed-stage { display:flex; flex-direction:column; align-items:flex-start; margin:18px 0; }
 .seed-qr-panel { width:fit-content; max-width:100%; margin:0; padding:15px; border:1px solid #d8cfb7; border-radius:2px; background-color:#f5f0df; background-image:repeating-linear-gradient(0deg,#6d583012 0 1px,transparent 1px 5px),linear-gradient(135deg,#fbf7e9,#f4efd9 58%,#eee5ce); color:#39362f; box-shadow:0 4px 12px #0002,inset 0 0 18px #c8b99322; }
 #seed-result { width:min(100%, 440px); }
@@ -147,7 +167,7 @@ button:disabled { opacity:.45; cursor:default; }
 #receive-layout { display:flex; flex:1; align-items:center; justify-content:center; min-height:0; margin-top:5px; }
 #receive-preview { width:min(100%, 240px); height:auto; aspect-ratio:4/3; display:block; margin:4px auto; border:1px solid var(--line); border-radius:7px; background:#111; image-rendering:pixelated; }
 #signed-result { margin-top:10px; }
-#signed-details { font:12px/1.45 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+#signed-details { margin-top:10px; font:12px/1.45 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
 #broadcast-status { min-height:28px; overflow-wrap:anywhere; }
 #camera-beam { display:block; position:fixed; inset:0; width:100vw; height:100vh; z-index:2; pointer-events:none; overflow:visible; }
 #camera-beam.wallet-camera-scan { z-index:4; }
@@ -163,7 +183,7 @@ button:disabled { opacity:.45; cursor:default; }
 #beam-view-label, #beam-subject-label { fill:#fff; font:700 13px system-ui,sans-serif; paint-order:stroke; stroke:#171613; stroke-width:2px; }
 @media (max-width:1240px) { .experience-layout { grid-template-columns:minmax(0,1fr); } .onboarding { position:static; grid-column:1; grid-row:1; width:auto; max-height:none; overflow:visible; } .flow { grid-column:1; grid-row:2; } .onboarding-header { flex-direction:row; align-items:center; } .onboarding-steps { grid-template-columns:repeat(5,minmax(0,1fr)); } }
 @media (max-width:1080px) { .flow { grid-template-columns:1fr; } .wallet-laptop { width:min(100%,860px); margin:auto; } }
-@media (max-width:520px) { .wallet-app { height:540px; } .titlebar { gap:6px; padding:0 8px; } .titlebar > span:nth-child(2) { font-size:11px; } .network-badge { padding:3px 6px; font-size:10px; } .wallet-body { flex-direction:column; } .wallet-nav { flex:0 0 auto; flex-direction:row; gap:2px; padding:5px 4px; overflow-x:auto; border-right:0; border-bottom:1px solid var(--line); } .wallet-nav button { min-width:62px; min-height:42px; align-items:center; padding:4px 7px; text-align:center; } .wallet-nav button[aria-current="page"] { border-left:0; border-bottom:3px solid #347448; } .wallet-main { padding:8px; } .wallet-screen .wallet-qr-panel { padding:6px; } #signed-details { font-size:10px; } .wallet-receive-layout { grid-template-columns:minmax(0,1fr) 118px; } }
+@media (max-width:520px) { .wallet-nav { flex-basis:78px; } .wallet-nav button { font-size:10px; } .tx-tree { display:none; } .wallet-screen { padding:10px; } .sp-field { grid-template-columns:76px minmax(0,1fr); } .wallet-receive-layout { grid-template-columns:minmax(0,1fr); } #receive-qr { max-width:150px; } }
 @media (max-width:520px) { main { width:calc(100% - 12px); margin:6px auto 8px; padding:18px 10px 36px; } }
 @media (max-width:620px) { .page-heading { align-items:flex-start; flex-direction:column-reverse; gap:8px; } .page-controls { align-self:flex-end; } }
 @media (max-width:620px) { .onboarding { padding:12px; } .onboarding-header { align-items:flex-start; flex-direction:column; } .onboarding-steps { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } .onboarding-step { padding:7px; } }
@@ -237,103 +257,140 @@ button:disabled { opacity:.45; cursor:default; }
     <li class="onboarding-step" data-onboarding-step="5"><span class="onboarding-step-number">5</span><span>Signetへ送信</span></li>
   </ol>
   <video class="onboarding-clip" id="onboarding-clip" muted loop playsinline hidden aria-label="この手順の操作例"></video>
-  <div class="onboarding-action"><strong>次にすること</strong><p id="onboarding-instruction" aria-live="polite">残高と取引履歴を確認できます。送金は「送金」タブから始めます。</p></div>
+  <div class="onboarding-action"><strong>次にすること</strong><p id="onboarding-instruction" aria-live="polite">残高と取引履歴を確認できます。送金は「Send」から始めます。</p></div>
 </section>
 <div class="flow">
-  <div class="wallet-laptop" id="wallet-laptop" role="group" aria-label="Bitwasm WalletのノートPC">
+  <div class="wallet-laptop" id="wallet-laptop" role="group" aria-label="デモウォレットのノートPC">
   <span class="wallet-camera-lens" id="wallet-camera-lens" aria-hidden="true"></span>
   <form id="form" class="wallet-app">
-    <div class="titlebar" title="フレームをドラッグしてWalletを移動"><span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Bitwasm Wallet · <span id="wallet-title-name">テストウォレット A</span><small class="wallet-mode">WATCH ONLY</small></span><span class="network-badge">SIGNET</span></div>
+    <div class="titlebar" title="フレームをドラッグしてWalletを移動"><span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Sparrow風デモ</span><small class="wallet-mode">WATCH ONLY</small></div>
+    <div class="wallet-tabs">
+      <span class="wallet-tab" data-active="true"><button type="button" id="tab-wallet"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><span id="wallet-title-name">テストウォレット A</span></button></span>
+      <span class="wallet-tab" id="tab-tx" hidden><button type="button" id="open-tx"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span id="tab-tx-name"></span></button><button type="button" id="close-tx" aria-label="取引を閉じる">×</button></span>
+      <span class="network-badge" translate="no">Signet</span>
+    </div>
     <div class="wallet-body">
       <nav class="wallet-nav" aria-label="ウォレットメニュー">
-        <button type="button" data-wallet-section="transactions" aria-current="page"><span>取引</span><small>履歴</small></button>
-        <button type="button" data-wallet-section="send"><span>送金</span><small>作成・署名</small></button>
-        <button type="button" data-wallet-section="receive"><span>受取</span><small>アドレス</small></button>
-        <button type="button" data-wallet-section="utxos"><span>UTXO</span><small>コイン一覧</small></button>
-        <button type="button" data-wallet-section="settings"><span>設定</span><small>ネットワーク</small></button>
+        <button type="button" translate="no" data-wallet-section="transactions" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-btc"/></svg>Transactions</button>
+        <button type="button" translate="no" data-wallet-section="send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Send</button>
+        <button type="button" translate="no" data-wallet-section="receive"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Receive</button>
+        <button type="button" translate="no" data-wallet-section="addresses"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Addresses</button>
+        <button type="button" translate="no" data-wallet-section="utxos"><svg class="icon" aria-hidden="true"><use href="#i-coins"/></svg>UTXOs</button>
+        <button type="button" translate="no" data-wallet-section="settings"><svg class="icon" aria-hidden="true"><use href="#i-cog"/></svg>Settings</button>
       </nav>
+      <ul class="tx-tree" id="tx-tree" translate="no" hidden></ul>
       <div class="wallet-main">
         <section class="wallet-screen" id="wallet-screen-address">
-          <div class="wallet-section-head"><div><h2>取引</h2><p class="hint">残高と最近の取引</p></div><button id="refresh-history" type="button">更新</button></div>
-          <div class="balance-card"><span>確定残高</span><strong id="wallet-balance">— BTC</strong><small id="wallet-balance-hint">Signet残高を照会しています…</small></div>
-          <label for="source">送金元アドレス（Signet）</label>
-          <input class="wallet-address-value" id="source" readonly autocomplete="off" spellcheck="false" value="tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl" placeholder="SeedQR読み込み後に表示されます">
-          <div class="wallet-address-actions"><button id="refresh-balance" type="button">残高を再確認</button><button id="copy-source" type="button">コピー</button><button id="wallet-next-compose" type="button" disabled>送金する</button></div>
+          <h2 translate="no">Transactions</h2>
+          <input type="hidden" id="source" value="tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl">
+          <div class="sp-field"><span translate="no">Balance:</span><span><strong class="sp-mono" id="wallet-balance">—</strong></span></div>
+          <div class="sp-field"><span translate="no">Mempool:</span><span class="sp-mono" id="mempool-balance">—</span></div>
+          <div class="sp-field"><span translate="no">Transactions:</span><span class="sp-input"><span class="sp-mono" id="transaction-count">—</span><button class="sp" id="refresh-balance" type="button">残高を再確認</button></span></div>
+          <p class="hint" id="wallet-balance-hint">Signet残高を照会しています…</p>
           <p class="hint" id="wallet-status" aria-live="polite">署名器を起動しています。</p>
-          <h3>最近の取引</h3>
+          <table class="sp-table"><thead translate="no"><tr><th>Date</th><th>Transaction</th><th class="number">Value</th><th class="number">Balance</th></tr></thead><tbody id="transaction-list"></tbody></table>
           <p class="hint" id="transaction-status" aria-live="polite">Signetの取引履歴を照会しています…</p>
-          <ul class="wallet-data-list" id="transaction-list"></ul>
         </section>
         <section class="wallet-screen" id="wallet-screen-compose" hidden>
-          <h2>送金</h2>
-          <p class="hint">送金内容を作成</p>
-          <p class="hint">送金先と金額を指定し、未署名取引を作ります。</p>
-          <label for="destination">送金先アドレス</label>
-          <input id="destination" required autocomplete="off" spellcheck="false" value="tb1qjgx204hxfwuse548jc34fjzg6ffq8pvrqwlex4">
-          <div class="row">
-            <div><label for="amount">送金額 (BTC)</label><input id="amount" required inputmode="decimal" value="0.00002000"></div>
-            <div><label for="feerate">手数料率 (sat/vB)</label><input id="feerate" required inputmode="decimal" value="1"></div>
-          </div>
-          <p class="hint">金額は最大単一UTXOに合わせて提案します。手動入力もできます。</p>
-          <p class="hint">confirmed UTXOが必要です。1件のUTXOを使う取引を作ります。</p>
-          <p id="status" aria-live="polite">送金元アドレスを読み込んでください。</p>
-          <div class="wallet-screen-actions"><button id="wallet-back-address" type="button">戻る</button><button id="create" type="submit" disabled>PSBTを作成</button></div>
+          <h2 translate="no">Send</h2>
+          <div class="sp-field"><label for="destination" translate="no">Pay to:</label><input id="destination" required autocomplete="off" spellcheck="false" value="tb1qjgx204hxfwuse548jc34fjzg6ffq8pvrqwlex4"></div>
+          <div class="sp-field"><label for="amount" translate="no">Amount:</label><span class="sp-input"><input id="amount" required inputmode="decimal" value="0.00002000"><span translate="no">BTC</span></span></div>
+          <hr>
+          <h2 translate="no">Fee</h2>
+          <div class="sp-field"><label for="feerate" translate="no">Rate:</label><span class="sp-input"><input id="feerate" required inputmode="decimal" value="1"><span translate="no">sats/vB</span></span></div>
+          <div class="sp-field"><span translate="no">Fee:</span><span class="sp-mono" id="compose-fee">—</span></div>
+          <hr>
+          <svg class="diagram" id="compose-diagram" role="img" aria-label="取引の図" translate="no"></svg>
+          <p class="hint">1件の確定UTXOを使う取引を作ります。金額は最大のUTXOに合わせて提案します。</p>
+          <p class="hint" id="status" aria-live="polite"></p>
+          <div class="wallet-screen-actions"><button class="sp default" id="create" type="submit" translate="no" disabled>Create Transaction »</button></div>
         </section>
-        <section class="wallet-screen" id="wallet-screen-psbt" hidden>
-          <h2>SignerへPSBTを送る</h2>
+        <section class="wallet-screen" id="wallet-screen-tx" hidden>
+          <h2 translate="no">Transaction</h2>
+          <div class="sp-field"><span translate="no">Txid:</span><code id="tx-id" translate="no"></code></div>
+          <hr>
+          <svg class="diagram" id="tx-diagram" role="img" aria-label="取引の図" translate="no"></svg>
+          <hr>
+          <h2 translate="no">Signatures</h2>
+          <div id="finalize-step">
+            <div class="sp-field"><span translate="no">Signing Wallet:</span><span id="signing-wallet"></span></div>
+            <div class="sp-field"><span translate="no">Sighash:</span><span translate="no">All</span></div>
+            <button class="sp default wide" id="finalize" type="button" translate="no"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Finalize Transaction for Signing</button>
+          </div>
+          <div class="signature-bar" id="signature-bar" hidden><span id="signature-name"></span></div>
+          <div class="sign-buttons" id="sign-step" hidden>
+            <button class="sp" id="show-qr" type="button" translate="no"><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg>Show QR</button>
+            <button class="sp" id="open-signed-scan" type="button" translate="no" disabled><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>Scan QR</button>
+            <button class="sp" id="download" type="button" translate="no" disabled><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Save Transaction</button>
+          </div>
+          <div id="signed-result" hidden>
+            <button class="sp default wide" id="broadcast" type="button" translate="no" disabled><svg class="icon" aria-hidden="true"><use href="#i-dish"/></svg>Broadcast Transaction</button>
+            <p id="signed-details"></p>
+            <p id="broadcast-status" aria-live="polite"></p>
+          </div>
+        </section>
+        <section class="wallet-screen sp-dialog" id="wallet-screen-psbt" aria-label="未署名PSBTのQR" hidden><div>
           <div class="wallet-qr-panel" id="result" hidden>
             <h3 id="qr-title">Unsigned PSBT · Animated QR</h3>
             <p class="hint" id="qr-hint">署名器で「Scan PSBT」を選びます。</p>
             <canvas id="qr" width="480" height="480" aria-label="unsigned PSBT のアニメーションQR"></canvas>
             <p id="details"></p>
-            <div class="actions" id="qr-actions" hidden><button id="download" type="button" disabled>PSBTを保存</button><button id="toggle" type="button" disabled>QRを停止</button></div>
           </div>
-          <p id="status-psbt" class="hint" aria-live="polite"></p>
-          <div class="wallet-screen-actions"><button id="wallet-back-compose" type="button">送金内容に戻る</button><button id="open-signed-scan" type="button" disabled>署名済みPSBTを読み取る</button></div>
-        </section>
-        <section class="wallet-screen" id="wallet-screen-scan-signed" hidden>
-          <h2>署名済みPSBTを受け取る</h2>
+          <div class="wallet-screen-actions" id="qr-actions"><button class="sp" id="toggle" type="button" disabled>QRを停止</button><button class="sp default" id="close-qr" type="button" translate="no">Close</button></div>
+        </div></section>
+        <section class="wallet-screen sp-dialog" id="wallet-screen-scan-signed" aria-label="署名済みPSBTの読み取り" hidden><div>
+          <h3 translate="no">Scan QR</h3>
           <p class="hint">Signerで署名済みPSBTを表示したら、Walletカメラで読み取ります。</p>
           <div id="receive-layout"><canvas id="receive-preview" width="320" height="240" aria-label="Walletの仮想カメラ映像"></canvas></div>
           <p class="hint" id="scan-status" aria-live="polite">署名済みPSBTを表示してからカメラを起動してください。</p>
-          <div class="wallet-screen-actions"><button id="wallet-back-psbt-qr" type="button">PSBTのQR表示に戻る</button><button id="scan-signed" type="button" disabled>Walletカメラを起動</button></div>
-        </section>
-        <section class="wallet-screen" id="wallet-screen-broadcast" hidden>
-          <h2>署名済み取引をブロードキャスト</h2>
-          <div id="signed-result" hidden>
-            <p id="signed-details"></p>
-            <div class="actions"><button id="broadcast" type="button" disabled>signetへブロードキャスト</button></div>
-            <p id="broadcast-status" aria-live="polite"></p>
-          </div>
-          <div class="wallet-screen-actions"><button id="wallet-back-psbt" type="button">署名画面に戻る</button><span></span></div>
-        </section>
+          <div class="wallet-screen-actions"><button class="sp" id="scan-signed" type="button" disabled>Walletカメラを起動</button><button class="sp default" id="close-scan" type="button" translate="no">Close</button></div>
+        </div></section>
         <section class="wallet-screen" id="wallet-screen-receive" hidden>
-          <h2>受取</h2>
-          <p class="hint">このSignetアドレスにテストコインを送れます。</p>
+          <h2 translate="no">Receive</h2>
           <div class="wallet-receive-layout">
-            <div><label>受取アドレス</label><code class="wallet-address-value" id="receive-address"></code>
-              <div class="wallet-address-actions"><button id="copy-receive" type="button">アドレスをコピー</button></div></div>
+            <div>
+              <div class="sp-field"><span translate="no">Address:</span><code id="receive-address"></code></div>
+              <div class="sp-field"><span translate="no">Derivation:</span><code id="receive-path" translate="no">—</code></div>
+              <p><button class="sp" id="copy-receive" type="button" translate="no">Copy</button></p>
+            </div>
             <canvas id="receive-qr" width="360" height="360" aria-label="受取アドレスのQRコード"></canvas>
           </div>
           <p class="hint" id="receive-status" aria-live="polite">公開テスト用アドレスです。実際の資産を送らないでください。</p>
         </section>
+        <section class="wallet-screen" id="wallet-screen-addresses" hidden>
+          <h2 translate="no">Receive Addresses</h2>
+          <table class="sp-table"><thead translate="no"><tr><th>Address</th><th>Derivation</th></tr></thead><tbody id="receive-addresses"></tbody></table>
+          <h2 translate="no" style="margin-top:16px">Change Addresses</h2>
+          <table class="sp-table"><thead translate="no"><tr><th>Address</th><th>Derivation</th></tr></thead><tbody id="change-addresses"></tbody></table>
+          <p class="hint">それぞれ最初の10件です。このデモが残高を照会するのは、受取アドレスの1件目だけです。</p>
+        </section>
         <section class="wallet-screen" id="wallet-screen-utxos" hidden>
-          <div class="wallet-section-head"><div><h2>UTXO</h2><p class="hint">未使用のコイン</p></div><button id="refresh-utxos" type="button">更新</button></div>
-          <div class="balance-card"><span>確定UTXO数</span><strong id="utxo-confirmed-count">—</strong><small id="utxo-summary">SignetのUTXOを照会しています…</small></div>
+          <h2 translate="no">Unspent Transaction Outputs</h2>
+          <div class="sp-field"><span translate="no">Balance:</span><span class="sp-mono" id="utxo-balance">—</span></div>
+          <div class="sp-field"><span translate="no">Mempool:</span><span class="sp-mono" id="utxo-mempool">—</span></div>
+          <div class="sp-field"><span translate="no">UTXOs:</span><span class="sp-input"><span class="sp-mono" id="utxo-count">—</span><button class="sp" id="refresh-utxos" type="button">更新</button></span></div>
+          <table class="sp-table"><thead translate="no"><tr><th>Date</th><th>Output</th><th class="number">Value</th></tr></thead><tbody id="utxo-list"></tbody></table>
+          <p class="hint" id="utxo-status"></p>
           <p class="hint">このデモは1件の確定UTXOで送金します。残高の合計が足りていても、1件のUTXOだけで送金額と手数料をまかなえない場合は送金できません。</p>
-          <ul class="wallet-data-list" id="utxo-list"></ul>
         </section>
         <section class="wallet-screen" id="wallet-screen-settings" hidden>
-          <h2>設定</h2>
-          <div class="wallet-settings-card"><strong>ネットワーク</strong><small>Bitcoin Signet · 公開テストネット</small></div>
-          <div class="wallet-settings-card"><strong>残高・取引照会</strong><small>mempool.space Signet API</small></div>
-          <div class="wallet-settings-card"><strong>ウォレット</strong><small id="settings-wallet-name">テストウォレット A</small></div>
-          <div class="wallet-settings-card"><strong>安全について</strong><small>このブラウザ版と公開デモシードはテスト専用です。実際の資産や秘密鍵を使わないでください。</small></div>
+          <h2 translate="no">Settings</h2>
+          <div class="sp-field"><span translate="no">Policy Type:</span><span translate="no">Single Signature</span></div>
+          <div class="sp-field"><span translate="no">Script Type:</span><span translate="no">Native Segwit (P2WPKH)</span></div>
+          <hr>
+          <h2 translate="no">Keystores</h2>
+          <div class="sp-field"><span translate="no">Type:</span><span translate="no">Airgapped Wallet</span></div>
+          <div class="sp-field"><span translate="no">Label:</span><span id="settings-wallet-name">テストウォレット A</span></div>
+          <div class="sp-field"><span translate="no">Fingerprint:</span><code id="settings-fingerprint" translate="no">—</code></div>
+          <div class="sp-field"><span translate="no">Derivation:</span><code id="settings-path" translate="no">—</code></div>
+          <hr>
+          <p class="hint">残高の照会と送信にはmempool.spaceのSignet APIを使います。</p>
+          <p class="hint">このブラウザ版と公開デモシードはテスト専用です。実際の資産や秘密鍵を使わないでください。</p>
           <p class="hint">ウォレットを切り替える場合は、画面上部のSeedQR選択から切り替えてください。</p>
         </section>
       </div>
     </div>
-    <div class="wallet-statusbar">Bitwasm Wallet · Browser demo · Public test seed</div>
+    <div class="wallet-statusbar">Sparrow風のデモです。Sparrow Walletの公式ページではありません。</div>
   </form>
   </div>
   <section class="hww-window" id="hww-window" aria-label="bitwasm-signer-pico hardware wallet">
@@ -344,6 +401,20 @@ button:disabled { opacity:.45; cursor:default; }
 </div>
 </div>
 </main>
+<svg hidden aria-hidden="true">
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zV6a2 2 0 0 1 2-2h12M17 13h.01"/></symbol>
+  <symbol id="i-btc" viewBox="0 0 24 24"><path d="M7 5h7a3.5 3.5 0 0 1 0 7H7zm0 7h8a3.5 3.5 0 0 1 0 7H7zM10 2v3m4-3v3m-4 14v3m4-3v3M5 5h2m-2 14h2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 2 11l7 3zM21 3l-5 17-7-6zM9 14v7l3-4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 4h4v4H3zm0 6h4v4H3zm0 6h4v4H3zM11 6h10M11 12h10M11 18h10"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><path d="M3 7c0-4 12-4 12 0s-12 4-12 0v5c0 3 8 4 11 2M3 12v5c0 3 6 4 8 3M11 15c0-4 11-4 11 0s-11 4-11 0v4c0 4 11 4 11 0v-4"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3m-8 8-3 3"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h-3zm4 4h3v3h-3zM6.5 6.5h.01m11 0h.01m-11 11h.01"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3zm9 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M8 2h11v20H5V6zm2 4v3m3-3v3m3-3v3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zm3 0V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-dish" viewBox="0 0 24 24"><path d="M4 9a11 11 0 0 0 11 11zM9 15l5-5M14 6a4 4 0 0 1 4 4M14 2a8 8 0 0 1 8 8M4 21h8"/></symbol>
+</svg>
 <svg id="camera-beam" aria-hidden="true" hidden>
   <polygon id="beam-cone"></polygon>
   <line id="beam-axis"></line>
@@ -400,20 +471,20 @@ const seedSettingsStatus = document.getElementById("seedqr-setting-status");
 const details = document.getElementById("details");
 const qrTitle = document.getElementById("qr-title");
 const qrHint = document.getElementById("qr-hint");
-const qrActions = document.getElementById("qr-actions");
 const createButton = document.getElementById("create");
 const downloadButton = document.getElementById("download");
 const toggleButton = document.getElementById("toggle");
 const refreshBalanceButton = document.getElementById("refresh-balance");
-const copySourceButton = document.getElementById("copy-source");
 const walletStatus = document.getElementById("wallet-status");
 const sourceInput = document.getElementById("source");
-const walletNextCompose = document.getElementById("wallet-next-compose");
 const walletBalance = document.getElementById("wallet-balance");
 const walletBalanceHint = document.getElementById("wallet-balance-hint");
-const psbtStatus = document.getElementById("status-psbt");
 const walletScreens = [...document.querySelectorAll(".wallet-screen")];
 const walletSectionButtons = [...document.querySelectorAll("[data-wallet-section]")];
+const walletNav = document.querySelector(".wallet-nav");
+const walletTab = document.getElementById("tab-wallet").parentElement;
+const txTab = document.getElementById("tab-tx");
+const txTree = document.getElementById("tx-tree");
 const walletTitleName = document.getElementById("wallet-title-name");
 const settingsWalletName = document.getElementById("settings-wallet-name");
 const receiveAddress = document.getElementById("receive-address");
@@ -422,8 +493,6 @@ const receiveStatus = document.getElementById("receive-status");
 const transactionList = document.getElementById("transaction-list");
 const transactionStatus = document.getElementById("transaction-status");
 const utxoList = document.getElementById("utxo-list");
-const utxoConfirmedCount = document.getElementById("utxo-confirmed-count");
-const utxoSummary = document.getElementById("utxo-summary");
 const destinationInput = document.getElementById("destination");
 const amountInput = document.getElementById("amount");
 const feeRateInput = document.getElementById("feerate");
@@ -510,17 +579,32 @@ let seedMode = "demo", customSeedUrl = null, cameraQrId = "seed-qr";
 let demoWalletsReady = false, pendingWalletDescriptor = null;
 let amountEdited = false;
 const translationPairs = [
+  ["署名済み取引です。取引タブで内容を確認してください。", "The transaction is signed. Review it in the transaction tab."],
+  ["送金先・金額・手数料を確認し、問題がなければ「Broadcast Transaction」を押してください。", "Review the recipient, amount, and fee, then choose “Broadcast Transaction” if they are correct."],
+  ["作成した取引のタブを開いて、署名に進んでください。", "Open the transaction’s tab to continue signing."],
+  ["取引の内容を確認し、「Finalize Transaction for Signing」を押してください。", "Review the transaction, then choose “Finalize Transaction for Signing”."],
+  ["「Show QR」で署名器に取引を渡します。署名が済んだら「Scan QR」で読み取ります。", "Use “Show QR” to pass the transaction to the signer. After signing, read it back with “Scan QR”."],
+  ["このウォレットの受取アドレスとおつりアドレスです。", "These are the wallet’s receive and change addresses."],
+  ["残高と取引履歴を確認できます。送金は「Send」から始めます。", "Review your balance and transactions. Start a payment from “Send”."],
+  ["送金先アドレス、BTC金額、手数料率を入力し、内容を確認して「Create Transaction」を押してください。", "Enter the recipient address, amount, and fee rate, review them, then choose “Create Transaction”."],
+  ["取引タブを開いています。別の取引を作るには、そのタブを閉じてください。", "A transaction tab is open. Close it to create another transaction."],
+  ["1件の確定UTXOを使う取引を作ります。金額は最大のUTXOに合わせて提案します。", "The transaction spends one confirmed UTXO. The suggested amount is based on the largest one."],
+  ["それぞれ最初の10件です。このデモが残高を照会するのは、受取アドレスの1件目だけです。", "The first 10 of each. This demo only looks up the balance of the first receive address."],
+  ["残高の照会と送信にはmempool.spaceのSignet APIを使います。", "Balances and broadcasting use the mempool.space Signet API."],
+  ["Sparrow風のデモです。Sparrow Walletの公式ページではありません。", "A demo in the style of Sparrow. Not affiliated with Sparrow Wallet."],
+  ["取引を閉じる", "Close transaction"],
+  ["取引の図", "Transaction diagram"],
+  ["未署名PSBTのQR", "Unsigned PSBT QR"],
+  ["署名済みPSBTの読み取り", "Scan the signed PSBT"],
   ["Signetの取引履歴を照会しています…", "Loading Signet transaction history…"],
   ["受取アドレスのQRコード", "QR code for the receive address"],
   ["Signerで読み込んだSeedQRの公開情報を照合してください。", "Verify the public data from the SeedQR loaded on the signer."],
   ["HWWで取引内容を確認して署名し、署名済みPSBTをWalletカメラで読み取ります。", "Review and sign the transaction on the HWW, then scan the signed PSBT with the wallet camera."],
   ["送金内容を入力してPSBTを作成してください。", "Enter payment details and create a PSBT."],
   ["取引をSignetに送信しました。TXIDからブロックエクスプローラーで確認できます。", "The transaction was sent to Signet. Open the TXID in a block explorer to check it."],
-  ["送金先・金額・手数料を確認し、問題がなければブロードキャストしてください。", "Review the recipient, amount, and fee, then broadcast if they are correct."],
 
   ["ウォレットガイド", "Wallet guide"],
   ["この画面について", "About this screen"],
-  ["残高と最近の取引", "Balance and recent transactions"],
   ["ウォレットメニュー", "Wallet menu"],
   ["取引", "Transactions"],
   ["履歴", "History"],
@@ -529,31 +613,19 @@ const translationPairs = [
   ["受取", "Receive"],
   ["アドレス", "Address"],
   ["UTXO", "UTXOs"],
-  ["コイン一覧", "Coins"],
   ["設定", "Settings"],
   ["ネットワーク", "Network"],
   ["確定残高", "Confirmed balance"],
-  ["最近の取引", "Recent transactions"],
   ["更新", "Refresh"],
-  ["送金元アドレス（Signet）", "Source address (Signet)"],
-  ["送金する", "Send"],
   ["アドレスをコピー", "Copy address"],
   ["受取アドレス", "Receive address"],
-  ["このSignetアドレスにテストコインを送れます。", "You can send test coins to this Signet address."],
   ["公開テスト用アドレスです。実際の資産を送らないでください。", "Public test address. Do not send real assets."],
-  ["未使用のコイン", "Unspent coins"],
-  ["確定UTXO数", "Confirmed UTXO count"],
   ["このデモは1件の確定UTXOで送金します。残高の合計が足りていても、1件のUTXOだけで送金額と手数料をまかなえない場合は送金できません。", "This demo sends from one confirmed UTXO. A sufficient total balance is not enough if no single UTXO covers the amount and fee."],
-  ["Bitcoin Signet · 公開テストネット", "Bitcoin Signet · public test network"],
-  ["残高・取引照会", "Balance and transaction lookup"],
-  ["mempool.space Signet API", "mempool.space Signet API"],
-  ["安全について", "Safety"],
   ["このブラウザ版と公開デモシードはテスト専用です。実際の資産や秘密鍵を使わないでください。", "This browser demo and public demo seed are for testing only. Do not use real assets or private keys."],
   ["ウォレットを切り替える場合は、画面上部のSeedQR選択から切り替えてください。", "To switch wallets, use the SeedQR selector above the wallet."],
   ["確定", "Confirmed"],
   ["未承認", "Unconfirmed"],
   ["UTXOを照会しています…", "Loading UTXOs…"],
-  ["SignetのUTXOを照会しています…", "Loading Signet UTXOs…"],
   ["UTXOはありません。", "No UTXOs found."],
   ["取引履歴を照会しています…", "Loading transaction history…"],
   ["取引履歴がありません。", "No transactions found."],
@@ -564,7 +636,6 @@ const translationPairs = [
   ["カスタムウォレット", "Custom wallet"],
   ["SeedQR読込後に表示します", "Shown after loading a SeedQR"],
   ["ウォレットのSeedQRを選択し、Signerで読み込んでください。", "Choose a wallet SeedQR and load it on the signer."],
-  ["送金元アドレスをコピーしました。", "Source address copied."],
   ["受取アドレスをコピーしました。", "Receive address copied."],
   ["デモウォレットの公開情報を読み込んでいます…", "Loading the demo wallet's public data…"],
   ["PSBTを作成できます。署名するときはSignerで選択中のSeedQRを読み込んでください。", "You can create a PSBT now. Load the selected SeedQR on the signer when you are ready to sign."],
@@ -576,22 +647,17 @@ const translationPairs = [
   ["PSBT作成前のSeedQR読込は不要です。署名するときに選択中のSeedQRをSignerで読み込んでください。", "You can create a PSBT before loading a SeedQR. Load the selected SeedQR on the signer when you are ready to sign."],
   ["PSBTを作成しました。署名時に選択中のSeedQRをSignerで読み込んでください。", "PSBT created. Load the selected SeedQR on the signer when you are ready to sign."],
   ["SignerでSeedQRを読み込んでから「Scan PSBT」を選び、Walletカメラの枠に画面を合わせてください。", "Load the SeedQR on the signer, choose “Scan PSBT”, then align its display with the wallet camera frame."],
-  ["署名済みPSBTを読み取る", "Scan signed PSBT"],
-  ["PSBTのQR表示に戻る", "Back to PSBT QR"],
-  ["署名済みPSBTを受け取る", "Receive signed PSBT"],
   ["Signerで署名済みPSBTを表示したら、Walletカメラで読み取ります。", "After the signer displays the signed PSBT, scan it with the wallet camera."],
-  ["SignerへPSBTを送る", "Send the PSBT to the signer"],
   ["PCカメラの枠内に署名器の画面が入るよう、WalletかHWWを動かしてください。", "Move the wallet or the HWW until the signer's display is inside the PC camera frame."],
   ["署名器の画面がWalletカメラの枠内です。署名後にQRを読み取ります。", "The signer's display is inside the wallet camera frame. The QR is read after signing."],
   ["署名済みPSBTを表示してからカメラを起動してください。", "Display the signed PSBT before starting the camera."],
   ["Signerで署名済みPSBTを表示し、Walletカメラで読み取ってください。", "Display the signed PSBT on the signer, then scan it with the wallet camera."],
   ["署名器の準備ができました。PSBTは作成できます。署名時に対応するSeedQRを読み込んでください。", "The signer is ready. You can create a PSBT; load the matching SeedQR when you are ready to sign."],
-  ["残高と取引履歴を確認できます。送金は「送金」タブから始めます。", "Review your balance and transactions. Start a payment from the Send tab."],
+  ["残高と取引履歴を確認できます。送金は「Send」から始めます。", "Review your balance and transactions. Start a payment from the Send tab."],
   ["まずSignerで選択中のSeedQRを読み込み、HWWを準備してください。", "First, load the selected SeedQR on the signer to set up the HWW."],
   ["受取用のアドレスとQRを表示しています。", "The receive address and QR code are shown here."],
   ["確定UTXOを確認できます。送金には金額と手数料を満たす1件が必要です。", "Review confirmed UTXOs. One output must cover the amount and fee."],
   ["Signetのデモ設定と安全上の注意を表示しています。", "Signet demo settings and safety information are shown here."],
-  ["送金先アドレス、BTC金額、手数料率を入力し、内容を確認して「PSBTを作成」を押してください。", "Enter the recipient address, amount, and fee rate, review them, then choose “Create PSBT”."],
   ["SIGNET 送金ガイド", "SIGNET PAYMENT GUIDE"],
   ["送金の流れ", "Payment flow"],
   ["次にすること", "What to do next"],
@@ -628,7 +694,6 @@ const translationPairs = [
   ["この送金元アドレスには確定UTXOがありません。Signetテストコインを用意し、承認後に「残高を再確認」を押してください。", "This source address has no confirmed UTXOs. Fund it with Signet test coins, then choose “Refresh balance” after confirmation."],
   ["confirmed UTXOがありません。送金元アドレスにSignetテストコインを用意し、承認後に残高を再確認してください。", "No confirmed UTXOs. Fund the source address with Signet test coins, then refresh the balance after confirmation."],
   ["送金元アドレスと確定残高を確認し、「送金内容へ」を押してください。確定UTXOが0件なら、先にSignetテストコインを用意します。", "Check the source address and confirmed balance, then choose “Continue to payment”. If there are no confirmed UTXOs, fund it with Signet test coins first."],
-  ["送金先アドレス、BTC金額、手数料率を入力し、内容を確認して「PSBTを作成」を押してください。", "Enter the recipient address, BTC amount, and fee rate. Review them, then choose “Create PSBT”."],
   ["先にWalletの「Walletカメラを起動」を押します。次にHWWで「Scan PSBT」を選び、HWWカメラをWalletの動くQRへ向けてください。HWWに表示された送金先・金額・手数料を確認して署名します。", "Start the wallet camera first. On the HWW, choose “Scan PSBT” and point its camera at the animated QR in the wallet. Review the recipient, amount, and fee on the HWW, then sign."],
   ["HWWに表示された送金先・金額・手数料を確認し、ボタンで署名してください。署名済みQRがPCカメラの枠に入ると、Walletが自動で読み取り検証します。", "Review the recipient, amount, and fee on the HWW, then sign. The wallet will read and verify the signed QR when it enters the PC camera frame."],
   ["署名済み取引の送金先・金額・手数料をもう一度確認してください。問題がなければ「signetへブロードキャスト」を押します。", "Review the signed transaction’s recipient, amount, and fee. If everything is correct, choose “Broadcast to Signet”."],
@@ -661,18 +726,16 @@ const translationPairs = [
   ["ブラウザ版ではテスト用シードだけを使用してください。実際の資産には使わないでください。", "Use test seeds only in this browser demo. Do not use it with real funds."],
   ["カスタムSeedQRを読み込みました。送金元アドレスを確認しています。", "Custom SeedQR loaded. Checking the source address."],
   ["SeedQRを読み込むと、署名器の公開情報から送金元アドレスを導出して照合します。", "After scanning the SeedQR, the wallet derives and checks the source address from the signer’s public data."],
-  ["SeedQR読み込み後に表示されます", "Shown after scanning the SeedQR"],
   ["SeedQRを読み込みました。別シードに切り替えるにはページを再読み込みしてください。", "SeedQR loaded. Reload the page to switch to another seed."],
   ["公開テストウォレットのSeedQR", "SeedQR for the public test wallet"],
   ["公開デモSeedQRの送金元アドレスが一致しません。", "The source address does not match the public Demo SeedQR."],
   ["公開テストシードです。価値のあるコインには使用しないでください。", "This is a public test seed. Do not use it with coins that have value."],
-  ["Bitwasm WalletのノートPC", "Bitwasm Wallet laptop"],
+  ["デモウォレットのノートPC", "Demo wallet laptop"],
+  ["Sparrow風デモ", "Sparrow-style demo"],
   ["フレームをドラッグしてWalletを移動", "Drag the frame to move the wallet"],
-  ["Bitwasm Wallet · 送金（watch only）", "Bitwasm Wallet · Send (watch only)"],
   ["1 / 4 · 監視専用ウォレット", "1 / 4 · WATCH-ONLY WALLET"],
   ["ウォレットを確認", "Check wallet"],
   ["送金元アドレスは設定済みです。SeedQR読込後に照合します。", "The source address is prefilled and will be checked after the SeedQR is scanned."],
-  ["送金元アドレス（Signet）", "Source address (Signet)"],
   ["残高を再確認", "Refresh balance"],
   ["コピー", "Copy"],
   ["確定残高", "Confirmed balance"],
@@ -683,33 +746,21 @@ const translationPairs = [
   ["送金内容へ", "Continue to payment"],
   ["2 / 4 · 取引を作成", "2 / 4 · CREATE TRANSACTION"],
   ["送金内容を作成", "Create transaction"],
-  ["送金先と金額を指定し、未署名取引を作ります。", "Choose a recipient and amount to create an unsigned transaction."],
   ["送金先アドレス", "Recipient address"],
-  ["送金額 (BTC)", "Amount (BTC)"],
-  ["手数料率 (sat/vB)", "Fee rate (sat/vB)"],
-  ["confirmed UTXOが必要です。1件のUTXOを使う取引を作ります。", "A confirmed UTXO is required. This demo creates a transaction using one UTXO."],
-  ["金額は最大単一UTXOに合わせて提案します。手動入力もできます。", "The suggested amount is based on the largest single UTXO. You can also enter an amount manually."],
   ["送金元アドレスを読み込んでください。", "Load the source address first."],
-  ["戻る", "Back"],
   ["PSBTを作成", "Create PSBT"],
   ["3 / 4 · 署名と読み取り", "3 / 4 · SIGN AND SCAN"],
   ["PSBTを表示して署名", "Display and sign the PSBT"],
   ["未署名PSBT · アニメーションQR", "Unsigned PSBT · Animated QR"],
   ["署名器で「Scan PSBT」を選びます。", "Choose “Scan PSBT” on the signer."],
   ["unsigned PSBT のアニメーションQR", "Animated QR for the unsigned PSBT"],
-  ["PSBTを保存", "Save PSBT"],
   ["QRを停止", "Pause QR"],
   ["署名済みPSBTを受信", "Receive signed PSBT"],
   ["署名器で署名後、枠内に画面を合わせます。", "After signing, align the signer screen with the camera frame."],
   ["Walletカメラを起動", "Start wallet camera"],
   ["Walletの仮想カメラ映像", "Wallet virtual camera view"],
-  ["PSBT作成後にスキャンできます。", "Scanning is available after creating the PSBT."],
-  ["送金内容に戻る", "Back to transaction"],
   ["4 / 4 · ブロードキャスト", "4 / 4 · BROADCAST"],
-  ["署名済み取引をブロードキャスト", "Broadcast signed transaction"],
   ["signetへブロードキャスト", "Broadcast to Signet"],
-  ["署名画面に戻る", "Back to signing"],
-  ["Bitwasm Wallet · ブラウザデモ · 公開テストシード", "Bitwasm Wallet · Browser demo · Public test seed"],
   ["bitwasm-signer-pico ハードウェアウォレット", "bitwasm-signer-pico hardware wallet"],
   ["HWWカメラ 照射範囲", "HWW camera beam"],
   ["PCカメラ 照射範囲", "PC camera beam"],
@@ -752,9 +803,7 @@ const translationPairs = [
   ["Webカメラ", "Web camera"],
   ["Webカメラ入力", "Web camera input"],
   ["変更したアドレスを読み込んでください。", "Load the updated address."],
-  ["送金元アドレスをコピーしました。", "Source address copied."],
   ["Walletカメラを停止しました。", "Wallet camera stopped."],
-  ["PSBT作成後にスキャンできます。", "Scanning is available after creating the PSBT."],
   ["送金元UTXOを確認し、PSBTを組み立てています…", "Checking the source UTXO and building the PSBT…"],
   ["先にウォレットを読み込んでください。", "Load the wallet first."],
   ["送金元アドレスを読み込み直してください。", "Reload the source address."],
@@ -850,9 +899,6 @@ function translateUiText(value, language = pageLanguage) {
       .replace(/^UR:CRYPTO-PSBT · (\d+)フレーム目（(\d+)枚）$/, "UR:CRYPTO-PSBT · frame $1 of $2")
       .replace(/^送金額: (.+) BTC$/, "Amount: $1 BTC")
       .replace(/^手数料: (\d+) sat$/, "Fee: $1 sat")
-      .replace(/^変更額: なし（余りは手数料）$/, "Change: none (remainder paid as fee)")
-      .replace(/^変更額: (.+)$/, "Change: $1")
-      .replace(/^入力: (.+)$/, "Input: $1")
       .replace(/^送金先: (.+)$/, "Recipient: $1")
       .replace(/^txid: (.+)$/, "txid: $1")
       .replace(/^raw transaction: (.+)$/, "Raw transaction: $1")
@@ -871,9 +917,6 @@ function translateUiText(value, language = pageLanguage) {
       .replace(/^UR:CRYPTO-PSBT · frame (\d+) of (\d+)$/, "UR:CRYPTO-PSBT · $1フレーム目（$2枚）")
       .replace(/^Amount: (.+) BTC$/, "送金額: $1 BTC")
       .replace(/^Fee: (\d+) sat$/, "手数料: $1 sat")
-      .replace(/^Change: none \(remainder paid as fee\)$/, "変更額: なし（余りは手数料）")
-      .replace(/^Change: (.+)$/, "変更額: $1")
-      .replace(/^Input: (.+)$/, "入力: $1")
       .replace(/^Recipient: (.+)$/, "送金先: $1")
       .replace(/^Raw transaction: (.+)$/, "raw transaction: $1")
       .replace(/^Verified by: drongo from Sparrow (.+)$/, "検証: Sparrow $1のdrongo")
@@ -888,6 +931,8 @@ function translateUiText(value, language = pageLanguage) {
   return text;
 }
 function translateTree(node, language) {
+  // Sparrow is in English only, so its labels stay as they are in the real app
+  if ((node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('[translate="no"]')) return;
   if (node.nodeType === Node.TEXT_NODE) {
     const translated = translateUiText(node.nodeValue, language);
     if (translated !== node.nodeValue) node.nodeValue = translated;
@@ -1082,7 +1127,10 @@ function originValue(fingerprint, account, branch, index) {
 async function fetchUtxo(address, amount, oneOutputFee) {
   const response = await fetch(`${API}/address/${encodeURIComponent(address)}/utxo`, { headers: { accept: "application/json" } });
   if (!response.ok) throw new Error(`UTXO照会に失敗しました (HTTP ${response.status})。`);
-  const utxos = await response.json();
+  return pickUtxo(await response.json(), amount, oneOutputFee);
+}
+
+function pickUtxo(utxos, amount, oneOutputFee) {
   const candidates = utxos.filter(u => u.status?.confirmed === true && Number.isSafeInteger(u.value) && u.value > 0 &&
     /^[0-9a-f]{64}$/i.test(u.txid) && Number.isSafeInteger(u.vout) && u.vout >= 0 && BigInt(u.value) >= amount + oneOutputFee);
   candidates.sort((a, b) => a.value - b.value);
@@ -1093,12 +1141,15 @@ async function fetchUtxo(address, amount, oneOutputFee) {
   return candidates[0];
 }
 
+function splitFunds(value, amount, feeRate) {
+  const feeWithChange = feeFor(140, feeRate);
+  if (value < amount + feeFor(109, feeRate)) throw new Error("UTXOの残高が送金額と手数料に足りません。");
+  const change = value - amount - feeWithChange, useChange = change >= 546n;
+  return { change, useChange, fee: useChange ? feeWithChange : value - amount };
+}
+
 function buildPsbtBytes(utxo, destinationScript, amount, feeRate) {
-  const feeWithChange = feeFor(140, feeRate), feeWithoutChange = feeFor(109, feeRate);
-  if (utxo.value < amount + feeWithoutChange) throw new Error("UTXOの残高が送金額と手数料に足りません。");
-  const change = utxo.value - amount - feeWithChange;
-  const useChange = change >= 546n;
-  const fee = useChange ? feeWithChange : utxo.value - amount;
+  const { change, useChange, fee } = splitFunds(utxo.value, amount, feeRate);
   const outputs = [[amount, destinationScript]];
   if (useChange) outputs.push([change, utxo.changeScript]);
   const unsignedTx = concat([
@@ -1145,7 +1196,7 @@ function paintQr(text, target = canvas) {
 }
 
 let frameTimer = null, unsignedPsbt = null, animation = null, activeTransaction = null;
-let activeSendScreenId = "wallet-screen-compose", psbtQrShouldPlay = true;
+let activeWalletScreenId = "wallet-screen-address", activeTxScreenId = "wallet-screen-tx", psbtQrShouldPlay = true, txFinalized = false;
 renderOnboarding();
 
 function renderNextPsbtFrame() {
@@ -1239,8 +1290,8 @@ function connectBitHankoDrag() {
 
 function bitHankoSignHint() {
   return pageLanguage === "en"
-    ? "In BitHanko, tap \"Sign a transaction\", then move the phone so this QR is inside its camera frame. After signing, press \"Scan signed PSBT\" here."
-    : "BitHankoで「取引に署名する」を押し、スマホを動かしてこのQRをカメラの枠に入れてください。署名したら、こちらの「署名済みPSBTを読み取る」を押してください。";
+    ? "In BitHanko, tap \"Sign a transaction\", then move the phone so this QR is inside its camera frame. After signing, press \"Close\", then \"Scan QR\" here."
+    : "BitHankoで「取引に署名する」を押し、スマホを動かしてこのQRをカメラの枠に入れてください。署名したら、こちらで「Close」、続けて「Scan QR」を押してください。";
 }
 
 // Draws the signed QR BitHanko is showing onto the wallet's decode canvas
@@ -1304,6 +1355,11 @@ function setWalletIdentity() {
   const name = seedMode === "demo" ? selectedDemoWallet().name : "カスタムウォレット";
   walletTitleName.textContent = translateUiText(name, pageLanguage);
   settingsWalletName.textContent = translateUiText(name, pageLanguage);
+  if (wallet) {
+    document.getElementById("settings-fingerprint").textContent = bytesToHex(wallet.fingerprint);
+    document.getElementById("settings-path").textContent = `m/84'/1'/${wallet.account}'`;
+    document.getElementById("receive-path").textContent = `m/84'/1'/${wallet.account}'/0/0`;
+  }
   updateReceiveAddress();
 }
 
@@ -1343,7 +1399,7 @@ function selectDemoWallet(index, { automatic = false } = {}) {
   setSeedCameraTarget("seed-qr");
   setSuggestedDemoAmount();
   if (demoWalletsReady) {
-    walletBalance.textContent = selected.balance === null ? "— BTC" : `${formatBtc(selected.balance)} BTC`;
+    walletBalance.textContent = selected.balance === null ? "—" : formatSats(selected.balance);
     walletBalanceHint.textContent = selected.utxoCount === null
       ? translateUiText("Signet残高を照会しています…", pageLanguage)
       : translateUiText(`confirmed UTXO ${selected.utxoCount}件`, pageLanguage);
@@ -1404,14 +1460,13 @@ function useDemoSeed() {
   destinationInput.value = DEMO_WALLETS[1 - selectedDemoWalletIndex].address;
   setWalletIdentity();
   refreshBalanceButton.disabled = false;
-  copySourceButton.disabled = false;
   clearCustomSeedImage();
   seedQrTitle.textContent = translateUiText("公開テストウォレットを選択", pageLanguage);
   seedQrHint.textContent = translateUiText("PSBT作成前のSeedQR読込は不要です。署名するときに選択中のSeedQRをSignerで読み込んでください。", pageLanguage);
   seedQrStatus.textContent = translateUiText("どちらも公開テストシードです。価値のあるコインには使用しないでください。", pageLanguage);
   seedSettingsStatus.textContent = translateUiText("公開デモSeedQRを使用中です。", pageLanguage);
   seedCanvas.hidden = false;
-  walletBalance.textContent = "— BTC";
+  walletBalance.textContent = "—";
   walletBalanceHint.textContent = translateUiText("Signet残高を照会しています…", pageLanguage);
   setSeedCameraTarget("seed-qr");
   paintQr(selectedDemoWallet().seedqr, seedCanvas);
@@ -1432,14 +1487,13 @@ function useCustomSeed() {
   sourceInput.value = "";
   setWalletIdentity();
   refreshBalanceButton.disabled = true;
-  copySourceButton.disabled = true;
   confirmedUtxoCount = null;
   fundingLookupFailed = false;
   addressUtxos = [];
   utxoLookupStatus = "loading";
   renderUtxos();
   void loadTransactionHistory(address);
-  walletBalance.textContent = "— BTC";
+  walletBalance.textContent = "—";
   walletBalanceHint.textContent = translateUiText("SeedQR読み込み後に照会します", pageLanguage);
   customSeedImage.hidden = false;
   seedQrTitle.textContent = translateUiText("選択したカスタムSeedQR · テスト用", pageLanguage);
@@ -1537,7 +1591,9 @@ function updateWalletCameraFrame() {
 }
 
 function walletSectionForScreen(id) {
-  if (id === "wallet-screen-compose" || id === "wallet-screen-psbt" || id === "wallet-screen-scan-signed" || id === "wallet-screen-broadcast") return "send";
+  if (id === "wallet-screen-compose") return "send";
+  if (id === "wallet-screen-tx" || id === "wallet-screen-psbt" || id === "wallet-screen-scan-signed") return "tx";
+  if (id === "wallet-screen-addresses") return "addresses";
   if (id === "wallet-screen-receive") return "receive";
   if (id === "wallet-screen-utxos") return "utxos";
   if (id === "wallet-screen-settings") return "settings";
@@ -1551,7 +1607,12 @@ function showWalletScreen(id) {
   if (currentScreen === "wallet-screen-psbt" && id !== currentScreen) pausePsbtQrAnimation();
   walletScreens.forEach(screen => { screen.hidden = screen.id !== id; });
   const section = walletSectionForScreen(id);
-  if (section === "send") activeSendScreenId = id;
+  if (section === "tx") activeTxScreenId = id;
+  else activeWalletScreenId = id;
+  walletNav.hidden = section === "tx";
+  txTree.hidden = section !== "tx";
+  walletTab.dataset.active = String(section !== "tx");
+  txTab.dataset.active = String(section === "tx");
   walletSectionButtons.forEach(button => {
     if (button.dataset.walletSection === section) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -1559,18 +1620,115 @@ function showWalletScreen(id) {
   if (section === "receive") updateReceiveAddress();
   if (section === "transactions" && sourceInput.value) void loadTransactionHistory(sourceInput.value.trim().toLowerCase());
   if (section === "utxos") renderUtxos();
+  if (section === "addresses") renderAddresses();
+  if (section === "send") renderCompose();
   renderOnboarding();
   if (id === "wallet-screen-psbt" && psbtQrShouldPlay) startPsbtQrAnimation();
   requestAnimationFrame(updateCameraBeam);
 }
 
+const formatSats = sats => `${sats.toLocaleString("en-US")} sats`;
+const shortAddress = address => `${address.slice(0, 10)}…${address.slice(-4)}`;
+
+// One input on the left, the payment, change and fee on the right, like Sparrow's transaction diagram
+function drawDiagram(svg, input, outputs) {
+  const make = (name, attributes, text) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    if (text) element.textContent = text;
+    return element;
+  };
+  const height = Math.max(70, outputs.length * 34), middle = height / 2;
+  svg.setAttribute("viewBox", `0 0 560 ${height}`);
+  svg.replaceChildren(
+    make("text", { x: 120, y: middle + 4, "text-anchor": "end" }, input),
+    make("path", { d: `M130 ${middle}H190` }),
+    make("text", { x: 240, y: middle + 4, "text-anchor": "middle" }, "Transaction"),
+    ...outputs.flatMap(({ label, value }, i) => {
+      const y = middle + (i - (outputs.length - 1) / 2) * 34;
+      return [make("path", { d: `M290 ${middle}C330 ${middle} 310 ${y} 350 ${y}` }), make("text", { x: 358, y: y - 2 }, label), make("text", { x: 358, y: y + 12, opacity: ".7" }, formatSats(value))];
+    }));
+}
+
+const diagramOutputs = ({ destination, amount, change, fee, useChange }) => [
+  { label: shortAddress(destination), value: amount },
+  ...useChange ? [{ label: "Change", value: change }] : [],
+  { label: "Fee", value: fee },
+];
+
+function renderCompose() {
+  const diagram = document.getElementById("compose-diagram"), feeText = document.getElementById("compose-fee");
+  try {
+    const destination = destinationInput.value.trim(), amount = parseAmount(amountInput.value), feeRate = parseFeeRate(feeRateInput.value);
+    decodeP2wpkhAddress(destination);
+    const utxo = pickUtxo(addressUtxos, amount, feeFor(109, feeRate));
+    const split = splitFunds(BigInt(utxo.value), amount, feeRate);
+    feeText.textContent = formatSats(split.fee);
+    drawDiagram(diagram, `${utxo.txid.slice(0, 8)}..:${utxo.vout}`, diagramOutputs({ destination, amount, ...split }));
+  } catch {
+    feeText.textContent = "—";
+    diagram.replaceChildren();
+  }
+}
+
+function renderTransactionTab() {
+  txTab.hidden = !activeTransaction;
+  if (!activeTransaction) return;
+  const { txid, utxo, destination, change, useChange, source: key } = activeTransaction;
+  const changeAddress = useChange ? encodeP2wpkhAddress(utxo.changeScript.slice(2)) : null, name = walletTitleName.textContent;
+  document.getElementById("tab-tx-name").textContent = `Tx [${txid.slice(0, 6)}]`;
+  document.getElementById("tx-id").textContent = txid;
+  const branch = (label, items) => {
+    const item = document.createElement("li"), list = document.createElement("ul");
+    for (const text of items) list.append(Object.assign(document.createElement("li"), { textContent: text }));
+    item.append(label, list);
+    return item;
+  };
+  txTree.replaceChildren(branch(`Tx [${txid.slice(0, 6)}]`, []),
+    branch("Inputs", [`${utxo.txid.slice(0, 8)}..:${utxo.vout}`]),
+    branch("Outputs", [shortAddress(destination), ...changeAddress ? [shortAddress(changeAddress)] : []]));
+  drawDiagram(document.getElementById("tx-diagram"), `${utxo.txid.slice(0, 8)}..:${utxo.vout}`, diagramOutputs(activeTransaction));
+  document.getElementById("signing-wallet").textContent = name;
+  document.getElementById("finalize-step").hidden = txFinalized;
+  document.getElementById("sign-step").hidden = !txFinalized || !!rawTransaction;
+  const bar = document.getElementById("signature-bar");
+  bar.hidden = !txFinalized;
+  bar.dataset.signed = String(!!rawTransaction);
+  document.getElementById("signature-name").textContent = `${name} · ${rawTransaction ? 1 : 0}/1`;
+}
+
+function renderAddresses() {
+  if (!wallet) return;
+  for (const [id, branch] of [["receive-addresses", 0], ["change-addresses", 1]]) {
+    document.getElementById(id).replaceChildren(...Array.from({ length: 10 }, (_, index) =>
+      tableRow([encodeP2wpkhAddress(deriveChild(wallet, branch, index).script.slice(2)), `m/84'/1'/${wallet.account}'/${branch}/${index}`])));
+  }
+}
+
+function tableRow(cells) {
+  const row = document.createElement("tr");
+  for (const cell of cells) {
+    const td = document.createElement("td");
+    td.append(cell);
+    if (typeof cell === "string" && / sats$|^—$/.test(cell)) td.className = "number";
+    row.append(td);
+  }
+  return row;
+}
+
+function explorerLink(txid, text) {
+  return Object.assign(document.createElement("a"), { href: "https://mempool.space/signet/tx/" + txid, target: "_blank", rel: "noreferrer", textContent: text });
+}
+
+function blockDate(status) {
+  return status?.confirmed && status.block_time
+    ? new Date(status.block_time * 1000).toLocaleString(pageLanguage === "ja" ? "ja-JP" : "en-US", { dateStyle: "short", timeStyle: "short" })
+    : translateUiText(status?.confirmed ? "確定" : "未承認", pageLanguage);
+}
+
 function showWalletSection(section) {
-  let id = "wallet-screen-address";
-  if (section === "send") id = rawTransaction && activeSendScreenId === "wallet-screen-broadcast"
-    ? "wallet-screen-broadcast" : activeTransaction ? activeSendScreenId : "wallet-screen-compose";
-  else if (section === "receive") id = "wallet-screen-receive";
-  else if (section === "utxos") id = "wallet-screen-utxos";
-  else if (section === "settings") id = "wallet-screen-settings";
+  const id = { send: "wallet-screen-compose", receive: "wallet-screen-receive", addresses: "wallet-screen-addresses",
+    utxos: "wallet-screen-utxos", settings: "wallet-screen-settings" }[section] ?? "wallet-screen-address";
   showWalletScreen(id);
 }
 
@@ -1595,22 +1753,26 @@ function renderOnboarding() {
   else if (!source) instruction = "ウォレットの公開情報から送金元アドレスを照合しています。";
   else if (rawTransaction) instruction = broadcastPending
     ? "Signetへ送信しています。ネットワークの応答を待ってください。"
-    : screen === "wallet-screen-broadcast" ? "送金先・金額・手数料を確認し、問題がなければブロードキャストしてください。"
-      : "署名済み取引です。ブロードキャスト画面で内容を確認してください。";
+    : screen === "wallet-screen-tx" ? "送金先・金額・手数料を確認し、問題がなければ「Broadcast Transaction」を押してください。"
+      : "署名済み取引です。取引タブで内容を確認してください。";
   else if (activeTransaction && screen === "wallet-screen-scan-signed") instruction = "Signerで署名済みPSBTを表示し、Walletカメラで読み取ってください。";
+  else if (activeTransaction && walletSectionForScreen(screen) !== "tx") instruction = "作成した取引のタブを開いて、署名に進んでください。";
+  else if (activeTransaction && !txFinalized) instruction = "取引の内容を確認し、「Finalize Transaction for Signing」を押してください。";
+  else if (activeTransaction && screen === "wallet-screen-tx") instruction = "「Show QR」で署名器に取引を渡します。署名が済んだら「Scan QR」で読み取ります。";
   else if (activeTransaction) instruction = usingBitHanko ? bitHankoSignHint() : signerSeedLoaded
     ? "HWWで取引内容を確認して署名し、署名済みPSBTをWalletカメラで読み取ります。"
     : "PSBT作成済みです。Signerで選択中のSeedQRを読み込み、続けて「Scan PSBT」を選んでください。";
   else if (screen === "wallet-screen-receive") instruction = "受取用のアドレスとQRを表示しています。";
   else if (screen === "wallet-screen-utxos") instruction = "確定UTXOを確認できます。送金には金額と手数料を満たす1件が必要です。";
+  else if (screen === "wallet-screen-addresses") instruction = "このウォレットの受取アドレスとおつりアドレスです。";
   else if (screen === "wallet-screen-settings") instruction = "Signetのデモ設定と安全上の注意を表示しています。";
   else if (screen === "wallet-screen-address") {
     if (fundingLookupFailed) instruction = "確定残高を取得できませんでした。ネットワーク接続を確認し、「残高を再確認」を押してください。";
     else if (confirmedUtxoCount === 0) instruction = "この送金元アドレスには確定UTXOがありません。Signetテストコインを用意し、承認後に「残高を再確認」を押してください。";
     else if (!signerSeedLoaded) instruction = "まずSignerで選択中のSeedQRを読み込み、HWWを準備してください。";
-    else instruction = "残高と取引履歴を確認できます。送金は「送金」タブから始めます。";
+    else instruction = "残高と取引履歴を確認できます。送金は「Send」から始めます。";
   } else if (screen === "wallet-screen-compose") instruction = signerSeedLoaded
-    ? "送金先アドレス、BTC金額、手数料率を入力し、内容を確認して「PSBTを作成」を押してください。"
+    ? "送金先アドレス、BTC金額、手数料率を入力し、内容を確認して「Create Transaction」を押してください。"
     : "PSBTを作成できます。署名するときはSignerで選択中のSeedQRを読み込んでください。";
   else instruction = "送金内容を入力してPSBTを作成してください。";
   onboardingTitle.textContent = translateUiText(broadcasted ? "送金が完了しました" : "送金の流れ", pageLanguage);
@@ -1957,18 +2119,18 @@ async function handleSignedPsbt(psbt) {
     signedPsbt = hex(core.combine(bytesToHex(unsignedPsbt), psbt));
     const finalized = finalizeSignedPsbt(signedPsbt, activeTransaction.source, activeTransaction.unsignedTx);
     rawTransaction = finalized.raw;
-    const txid = await transactionId(finalized.tx);
     document.getElementById("signed-details").textContent =
       `署名済みPSBTを受信しました。\n送金額: ${formatBtc(activeTransaction.amount)} BTC\n` +
       `送金先: ${activeTransaction.destination}\n手数料: ${activeTransaction.fee} sat\n` +
-      `txid: ${txid}\nraw transaction: ${rawTransaction.length} bytes\n検証: Sparrow 2.5.7のdrongo`;
+      `raw transaction: ${rawTransaction.length} bytes\n検証: Sparrow 2.5.7のdrongo`;
     signedResult.hidden = false;
     broadcastButton.disabled = false;
     scanButton.disabled = true;
     openSignedScanButton.disabled = true;
     scanButton.textContent = translateUiText("署名済みPSBTを受信しました", pageLanguage);
     scanStatus.textContent = "署名済みPSBTを受信し、送金内容と署名をSparrowのライブラリで検証しました。";
-    showWalletScreen("wallet-screen-broadcast");
+    renderTransactionTab();
+    showWalletScreen("wallet-screen-tx");
   } catch (error) {
     signedHandled = false;
     scanButton.disabled = false;
@@ -2048,6 +2210,7 @@ function transactionNet(tx, address) {
 
 function renderTransactionHistory() {
   transactionList.replaceChildren();
+  document.getElementById("transaction-count").textContent = transactionLookupStatus === "ready" ? String(transactionHistory.length) : "—";
   if (transactionLookupStatus === "loading") {
     transactionStatus.textContent = translateUiText("取引履歴を照会しています…", pageLanguage);
     return;
@@ -2062,32 +2225,13 @@ function renderTransactionHistory() {
   }
   transactionStatus.textContent = translateUiText("直近の取引を表示しています", pageLanguage);
   const address = sourceInput.value.trim().toLowerCase();
+  let balance = utxoLookupStatus === "ready" ? addressUtxos.reduce((sum, u) => sum + BigInt(u.value), 0n) : null;
   for (const tx of transactionHistory) {
     if (!/^[0-9a-f]{64}$/i.test(tx.txid || "")) continue;
     const net = transactionNet(tx, address);
-    const direction = net > 0n ? "受取" : net < 0n ? "送金" : "取引";
-    const amount = (net > 0n ? "+" : net < 0n ? "−" : "") + formatBtc(net < 0n ? -net : net) + " BTC";
-    const status = tx.status?.confirmed ? translateUiText("確定", pageLanguage) : translateUiText("未承認", pageLanguage);
-    const timestamp = tx.status?.confirmed && tx.status.block_time
-      ? new Date(tx.status.block_time * 1000).toLocaleString(pageLanguage === "ja" ? "ja-JP" : "en-US", { dateStyle: "short", timeStyle: "short" })
-      : status;
-    const item = document.createElement("li");
-    item.className = "wallet-data-row";
-    const details = document.createElement("div");
-    const value = document.createElement("strong");
-    value.textContent = amount;
-    const summary = document.createElement("small");
-    summary.textContent = translateUiText(direction, pageLanguage) + " · " + timestamp;
-    const txid = document.createElement("small");
-    txid.textContent = tx.txid.slice(0, 12) + "…" + tx.txid.slice(-8);
-    details.append(value, summary, txid);
-    const link = document.createElement("a");
-    link.href = "https://mempool.space/signet/tx/" + tx.txid;
-    link.target = "_blank";
-    link.rel = "noreferrer";
-    link.textContent = translateUiText("表示", pageLanguage);
-    item.append(details, link);
-    transactionList.append(item);
+    transactionList.append(tableRow([blockDate(tx.status), explorerLink(tx.txid, `${tx.txid.slice(0, 8)}…${tx.txid.slice(-4)}`),
+      (net > 0n ? "+" : "") + formatSats(net), balance === null ? "—" : formatSats(balance)]));
+    if (balance !== null) balance -= net;
   }
 }
 
@@ -2118,49 +2262,16 @@ async function loadTransactionHistory(address) {
 }
 
 function renderUtxos() {
-  utxoList.replaceChildren();
-  if (utxoLookupStatus === "loading" || utxoLookupStatus === "idle") {
-    utxoConfirmedCount.textContent = "—";
-    utxoSummary.textContent = translateUiText("UTXOを照会しています…", pageLanguage);
-    return;
-  }
-  if (utxoLookupStatus === "error") {
-    utxoConfirmedCount.textContent = "—";
-    utxoSummary.textContent = translateUiText("UTXO照会に失敗しました。", pageLanguage);
-    return;
-  }
-  const confirmed = addressUtxos.filter(item => item.status?.confirmed);
-  const pending = addressUtxos.length - confirmed.length;
-  const total = confirmed.reduce((sum, item) => sum + BigInt(item.value), 0n);
-  utxoConfirmedCount.textContent = String(confirmed.length);
-  utxoSummary.textContent = pageLanguage === "ja"
-    ? "確定合計 " + formatBtc(total) + " BTC · 未承認 " + pending + "件"
-    : formatBtc(total) + " BTC confirmed · " + pending + " unconfirmed";
-  if (!addressUtxos.length) {
-    const item = document.createElement("li");
-    item.className = "wallet-data-row";
-    item.textContent = translateUiText("UTXOはありません。", pageLanguage);
-    utxoList.append(item);
-    return;
-  }
-  const sorted = [...addressUtxos].sort((a, b) => Number(b.status?.confirmed) - Number(a.status?.confirmed) || b.value - a.value);
-  for (const utxo of sorted) {
-    const item = document.createElement("li");
-    item.className = "wallet-data-row";
-    const details = document.createElement("div");
-    const value = document.createElement("strong");
-    value.textContent = formatBtc(BigInt(utxo.value)) + " BTC";
-    const outpoint = document.createElement("small");
-    outpoint.textContent = translateUiText(utxo.status?.confirmed ? "確定" : "未承認", pageLanguage) + " · " + utxo.txid.slice(0, 12) + "…" + utxo.txid.slice(-8) + ":" + utxo.vout;
-    details.append(value, outpoint);
-    const link = document.createElement("a");
-    link.href = "https://mempool.space/signet/tx/" + utxo.txid;
-    link.target = "_blank";
-    link.rel = "noreferrer";
-    link.textContent = translateUiText("表示", pageLanguage);
-    item.append(details, link);
-    utxoList.append(item);
-  }
+  const ready = utxoLookupStatus === "ready", sum = items => formatSats(items.reduce((total, item) => total + BigInt(item.value), 0n));
+  const confirmed = addressUtxos.filter(item => item.status?.confirmed), pending = addressUtxos.filter(item => !item.status?.confirmed);
+  document.getElementById("utxo-count").textContent = ready ? String(addressUtxos.length) : "—";
+  document.getElementById("utxo-balance").textContent = ready ? sum(confirmed) : "—";
+  for (const id of ["utxo-mempool", "mempool-balance"]) document.getElementById(id).textContent = ready ? sum(pending) : "—";
+  document.getElementById("utxo-status").textContent = translateUiText(ready ? addressUtxos.length ? "" : "UTXOはありません。"
+    : utxoLookupStatus === "error" ? "UTXO照会に失敗しました。" : "UTXOを照会しています…", pageLanguage);
+  utxoList.replaceChildren(...[...pending, ...confirmed.sort((a, b) => b.value - a.value)].map(utxo =>
+    tableRow([blockDate(utxo.status), explorerLink(utxo.txid, `${utxo.txid.slice(0, 8)}…${utxo.txid.slice(-4)}:${utxo.vout}`), formatSats(BigInt(utxo.value))])));
+  renderCompose();
 }
 
 async function checkFunding(address) {
@@ -2171,7 +2282,7 @@ async function checkFunding(address) {
   utxoLookupStatus = "loading";
   renderUtxos();
   void loadTransactionHistory(address);
-  walletBalance.textContent = "— BTC";
+  walletBalance.textContent = "—";
   walletBalanceHint.textContent = translateUiText("Signet残高を照会しています…", pageLanguage);
   try {
     const response = await fetch(`${API}/address/${encodeURIComponent(address)}/utxo`);
@@ -2186,8 +2297,9 @@ async function checkFunding(address) {
     addressUtxos = validUtxos;
     utxoLookupStatus = "ready";
     renderUtxos();
+    renderTransactionHistory();
     fundingLookupFailed = false;
-    walletBalance.textContent = `${formatBtc(balance)} BTC`;
+    walletBalance.textContent = formatSats(balance);
     walletBalanceHint.textContent = `${count} confirmed UTXO`;
     if (source?.address === address) walletStatus.textContent = count ? `confirmed UTXO ${count}件を確認しました。送金内容を作成できます。` :
       "confirmed UTXOがありません。送金元アドレスにSignetテストコインを用意し、承認後に残高を再確認してください。";
@@ -2227,7 +2339,6 @@ async function loadWalletFromDescriptor(descriptor, { watchOnly = false } = {}) 
         seedSettingsStatus.textContent = translateUiText("SeedQRを読み込みました。別シードに切り替えるにはページを再読み込みしてください。", pageLanguage);
         if (activeTransaction) {
           qrHint.textContent = translateUiText("署名器で「Scan PSBT」を選ぶと、このQRを仮想カメラで読み取ります。", pageLanguage);
-          psbtStatus.textContent = translateUiText("署名器で「Scan PSBT」を選び、Walletカメラの枠に署名器の画面を合わせてください。", pageLanguage);
         }
         renderOnboarding();
       }
@@ -2266,11 +2377,9 @@ async function loadSourceAddress() {
   }
   confirmedUtxoCount = null;
   fundingLookupFailed = false;
-  walletNextCompose.disabled = true;
   createButton.disabled = true;
   refreshBalanceButton.disabled = true;
-  copySourceButton.disabled = true;
-  walletBalance.textContent = "— BTC";
+  walletBalance.textContent = "—";
   walletBalanceHint.textContent = translateUiText("Signet残高を照会しています…", pageLanguage);
   if (!address) {
     sourceChecking = false;
@@ -2289,9 +2398,7 @@ async function loadSourceAddress() {
     sourceChecking = false;
     refreshBalanceButton.disabled = false;
     renderOnboarding();
-    walletNextCompose.disabled = false;
-    createButton.disabled = false;
-    copySourceButton.disabled = false;
+    createButton.disabled = !!activeTransaction;
     walletStatus.textContent = `公開情報と一致しました（${key.branch ? "change" : "receive"} / index ${key.index}）。残高を照会しています…`;
     await checkFunding(address);
   } catch (error) {
@@ -2310,7 +2417,6 @@ try {
   selectDemoWallet(selectedDemoWalletIndex, { automatic: true });
   core = (await loadWasm("./sparrow-core.wasm").catch(() => { throw new Error("sparrow-core.wasm を読み込めません。"); })).exports;
   try { if ("BarcodeDetector" in window) qrDetector = new BarcodeDetector({ formats: ["qr_code"] }); } catch {}
-  qrActions.hidden = true;
   walletLaptop.addEventListener("pointerdown", event => {
     if (event.button !== 0 || event.target.closest("button,input,textarea,select,a,label,summary,[contenteditable='true']")) return;
     walletDrag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY,
@@ -2360,12 +2466,6 @@ try {
   window.addEventListener("resize", updateCameraBeam);
   window.addEventListener("scroll", updateCameraBeam, true);
 
-  copySourceButton.addEventListener("click", async () => {
-    const address = sourceInput.value.trim();
-    if (!address) return;
-    await navigator.clipboard.writeText(address);
-    walletStatus.textContent = translateUiText("送金元アドレスをコピーしました。", pageLanguage);
-  });
   document.getElementById("copy-receive").addEventListener("click", async () => {
     const address = sourceInput.value.trim();
     if (!address) return;
@@ -2379,34 +2479,46 @@ try {
     }
     await loadSourceAddress();
   });
-  document.getElementById("refresh-history").addEventListener("click", () => refreshBalanceButton.click());
   document.getElementById("refresh-utxos").addEventListener("click", () => refreshBalanceButton.click());
   walletSectionButtons.forEach(button => button.addEventListener("click", () => showWalletSection(button.dataset.walletSection)));
   void initializeDemoWallets();
-  walletNextCompose.addEventListener("click", () => showWalletScreen("wallet-screen-compose"));
-  document.getElementById("wallet-back-address").addEventListener("click", () => showWalletScreen("wallet-screen-address"));
-  document.getElementById("wallet-back-compose").addEventListener("click", () => showWalletScreen("wallet-screen-compose"));
-  document.getElementById("wallet-back-psbt").addEventListener("click", () => showWalletScreen("wallet-screen-psbt"));
-  document.getElementById("wallet-back-psbt-qr").addEventListener("click", () => showWalletScreen("wallet-screen-psbt"));
   openSignedScanButton.addEventListener("click", startWalletScan);
   scanButton.addEventListener("click", () => {
     if (walletScanActive) stopWalletScan("Walletカメラを停止しました。");
     else startWalletScan();
   });
 
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
+  function resetTransaction() {
     stopWalletScan();
     pausePsbtQrAnimation(); animation = null; psbtQrShouldPlay = true;
-    createButton.disabled = true; downloadButton.disabled = true; toggleButton.disabled = true;
-    signedHandled = false; signedPsbt = null; rawTransaction = null; activeTransaction = null;
+    downloadButton.disabled = true; toggleButton.disabled = true;
+    signedHandled = false; signedPsbt = null; rawTransaction = null; activeTransaction = null; txFinalized = false;
     openSignedScanButton.disabled = true;
-    activeSendScreenId = "wallet-screen-compose";
+    activeTxScreenId = "wallet-screen-tx";
     broadcastPending = false;
     broadcasted = false;
     scanButton.disabled = true; scanButton.textContent = "Walletカメラを起動";
-    scanStatus.textContent = "PSBT作成後にスキャンできます。";
     signedResult.hidden = true; broadcastButton.disabled = true; broadcastStatus.textContent = "";
+    renderTransactionTab();
+  }
+  document.getElementById("tab-wallet").addEventListener("click", () => showWalletScreen(activeWalletScreenId));
+  document.getElementById("open-tx").addEventListener("click", () => showWalletScreen(activeTxScreenId));
+  document.getElementById("close-tx").addEventListener("click", () => {
+    if (broadcastPending) return;
+    resetTransaction();
+    statusEl.textContent = "";
+    showWalletScreen("wallet-screen-compose");
+    refreshBalanceButton.click();
+  });
+  document.getElementById("finalize").addEventListener("click", () => { txFinalized = true; renderTransactionTab(); renderOnboarding(); });
+  document.getElementById("show-qr").addEventListener("click", () => showWalletScreen("wallet-screen-psbt"));
+  for (const id of ["close-qr", "close-scan"]) document.getElementById(id).addEventListener("click", () => showWalletScreen("wallet-screen-tx"));
+  for (const input of [destinationInput, amountInput, feeRateInput]) input.addEventListener("input", renderCompose);
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    resetTransaction();
+    createButton.disabled = true;
     statusEl.textContent = "送金元UTXOを確認し、PSBTを組み立てています…";
     try {
       if (!wallet || !source) throw new Error("先にウォレットを読み込んでください。");
@@ -2439,7 +2551,7 @@ try {
       unsignedPsbt = built.psbt;
       const urParts = core.encode(bytesToHex(unsignedPsbt), 70).split("\n");
       activeTransaction = { unsignedTx: built.unsignedTx, utxo, source: inputKey, amount, fee: built.fee, destination: destinationAddress,
-        change: built.change, useChange: built.useChange };
+        change: built.change, useChange: built.useChange, txid: await transactionId(parseUnsignedTransaction(built.unsignedTx)) };
       scanButton.disabled = false;
       openSignedScanButton.disabled = false;
       scanStatus.textContent = translateUiText("PSBTを作成しました。署名時に選択中のSeedQRをSignerで読み込んでください。", pageLanguage);
@@ -2450,16 +2562,14 @@ try {
       qrHint.textContent = usingBitHanko ? bitHankoSignHint() : signerSeedLoaded
         ? translateUiText("署名器で「Scan PSBT」を選ぶと、このQRを仮想カメラで読み取ります。", pageLanguage)
         : translateUiText("SignerでSeedQRを読み込んでから「Scan PSBT」を選び、Walletカメラの枠に画面を合わせてください。", pageLanguage);
-      qrActions.hidden = false;
       renderNextPsbtFrame();
       downloadButton.disabled = false; toggleButton.disabled = false;
       const module = signerModule();
       cameraQrId = "qr";
       if (module) module.cameraQrId = cameraQrId;
-      psbtStatus.textContent = usingBitHanko ? bitHankoSignHint() : signerSeedLoaded
-        ? translateUiText("署名器で「Scan PSBT」を選び、Walletカメラの枠に署名器の画面を合わせてください。", pageLanguage)
-        : translateUiText("SignerでSeedQRを読み込んでから「Scan PSBT」を選び、Walletカメラの枠に画面を合わせてください。", pageLanguage);
-      showWalletScreen("wallet-screen-psbt");
+      statusEl.textContent = "取引タブを開いています。別の取引を作るには、そのタブを閉じてください。";
+      renderTransactionTab();
+      showWalletScreen("wallet-screen-tx");
       updateCameraBeam();
     } catch (error) {
       statusEl.textContent = error instanceof Error ? error.message : String(error);
@@ -2528,14 +2638,7 @@ function formatBtc(sats) {
 
 function renderPsbtDetails() {
   if (!animation || !activeTransaction) return;
-  const transaction = activeTransaction;
-  details.textContent = [
-    `UR:CRYPTO-PSBT · ${animation.count}フレーム目（${animation.parts.length}枚）`,
-    `送金額: ${formatBtc(transaction.amount)} BTC`,
-    `手数料: ${transaction.fee} sat`,
-    `変更額: ${transaction.useChange ? `${transaction.change} sat` : "なし（余りは手数料）"}`,
-    `入力: ${transaction.utxo.txid}:${transaction.utxo.vout}`,
-  ].map(line => translateUiText(line, pageLanguage)).join("\n");
+  details.textContent = translateUiText(`UR:CRYPTO-PSBT · ${animation.count}フレーム目（${animation.parts.length}枚）`, pageLanguage);
 }
 </script>
 </body>
