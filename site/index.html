@@ -157,6 +157,9 @@ button:disabled { opacity:.45; cursor:default; }
 #signer.phone { width:390px; max-width:100%; height:844px; margin:auto; border:10px solid #111; border-top:0; border-radius:0 0 36px 36px; box-sizing:content-box; background:#fff; }
 #phone-bar { display:flex; align-items:center; width:410px; max-width:100%; height:34px; margin:auto; padding-left:24px; box-sizing:border-box; border-radius:36px 36px 0 0; background:#111; color:#bbb; font-size:11px; cursor:grab; touch-action:none; user-select:none; }
 #phone-bar[hidden] { display:none; }
+#signer.seedsigner { width:552px; max-width:100%; height:auto; aspect-ratio:92/42; margin:auto; }
+#signer.goldfish { width:228px; height:330px; margin:auto; }
+.board #phone-bar { width:228px; margin-bottom:6px; padding-left:12px; border-radius:10px; }
 #hww-window.dragging #phone-bar { cursor:grabbing; }
 #phone-lens { width:14px; height:14px; margin-right:12px; border:3px solid #444; border-radius:50%; background:#26395c; box-sizing:border-box; }
 .page-controls { display:flex; flex:none; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
@@ -198,6 +201,8 @@ button:disabled { opacity:.45; cursor:default; }
   <nav class="language-switch signer-switch" aria-label="Signer">
     <a href="?signer=pico" id="use-pico">Pico</a>
     <a href="?signer=bit-hanko" id="use-bit-hanko">BitHanko</a>
+    <a href="?signer=seedsigner" id="use-seedsigner">SeedSigner</a>
+    <a href="?signer=goldfish" id="use-goldfish">Goldfish</a>
   </nav>
   <div class="language-switch" role="group" aria-label="表示言語">
     <button type="button" data-language="ja" aria-pressed="false">日本語</button>
@@ -497,9 +502,14 @@ const destinationInput = document.getElementById("destination");
 const amountInput = document.getElementById("amount");
 const feeRateInput = document.getElementById("feerate");
 const signerFrame = document.getElementById("signer");
-const usingBitHanko = new URLSearchParams(location.search).get("signer") === "bit-hanko";
-// BitHanko has no Module; every call the page makes on it is optional, so these two fields are enough
-const bitHankoModule = {
+const SIGNERS = ["pico", "bit-hanko", "seedsigner", "goldfish"];
+const signerParameter = new URLSearchParams(location.search).get("signer");
+const signerKind = SIGNERS.includes(signerParameter) ? signerParameter : "pico";
+// Goldfish's browser build sees 240x180, too coarse for the QR that the other signers read
+const QR_PART_BYTES = signerKind === "goldfish" ? 40 : 70;
+const usingBitHanko = signerKind === "bit-hanko", usingBoard = signerKind === "seedsigner" || signerKind === "goldfish";
+// Only the Pico has a Module; every call the page makes on it is optional, so these two fields are enough
+const hostedModule = {
   ready: true,
   cameraQrId: "seed-qr",
   // BitHanko fixes its language when it starts, so changing it restarts the app
@@ -507,26 +517,51 @@ const bitHankoModule = {
     if (language === signerLanguage) return;
     signerLanguage = language;
     showPhoneDragHint();
-    signerFrame.src = bitHankoUrl();
+    if (usingBitHanko) signerFrame.src = bitHankoUrl();
   },
   setCameraStatus(text) {
     const inside = text.includes("照準内");
     document.getElementById("phone-bar-label").textContent = pageLanguage === "en"
-      ? inside ? "The QR is inside the camera frame" : "Move the phone until the QR is inside the frame"
-      : inside ? "QRがカメラの枠内です" : "スマホを動かしてQRを枠に入れてください";
+      ? inside ? "The QR is inside the camera frame" : `Move the ${usingBitHanko ? "phone" : "signer"} until the QR is inside the frame`
+      : inside ? "QRがカメラの枠内です" : `${usingBitHanko ? "スマホ" : "署名器"}を動かしてQRを枠に入れてください`;
   },
 };
-document.getElementById(usingBitHanko ? "use-bit-hanko" : "use-pico").setAttribute("aria-current", "page");
+document.getElementById(`use-${signerKind}`).setAttribute("aria-current", "page");
 signerFrame.classList.toggle("phone", usingBitHanko);
-signerFrame.addEventListener("load", () => { if (usingBitHanko) { connectBitHankoCamera(); watchBitHankoReady(); } });
+if (usingBoard) {
+  signerFrame.classList.add(signerKind);
+  document.getElementById("hww-window").classList.add("board");
+}
+signerFrame.addEventListener("load", () => { 
+  if (signerKind !== "pico") connectVirtualCamera();
+  if (usingBitHanko) watchBitHankoReady();
+  if (signerKind === "goldfish") signerFrame.contentWindow.addEventListener("goldfish:seed", markSignerReady);
+  if (signerKind === "seedsigner") watchSeedSigner();
+});
+function markSignerReady() {
+  signerSeedLoaded = true;
+  renderOnboarding();
+}
+// SeedSigner's page reports each screen; its camera stays on, so the screen says when it is scanning
+function watchSeedSigner() {
+  const style = signerFrame.contentDocument.createElement("style");
+  style.textContent = ".cam { display:none !important; }";
+  signerFrame.contentDocument.head.append(style);
+  signerFrame.contentWindow.addEventListener("seedsigner:view", event => {
+    const scanning = /^Scan.*View$/.test(event.detail) && event.detail !== "ScanInvalidQRTypeView";
+    setHwwCameraScanning(scanning);
+    if (!scanning) showPhoneDragHint();
+    if (event.detail === "SeedOptionsView") markSignerReady();
+  });
+  signerFrame.contentDocument.getElementById("webcam").click();
+}
 // BitHanko tells the page nothing, so its ready screen (with the fingerprint) marks the seed as loaded
 function watchBitHankoReady() {
   const body = signerFrame.contentDocument.body;
   const check = () => {
     if (!body.querySelector("#fingerprint")) return;
     observer.disconnect();
-    signerSeedLoaded = true;
-    renderOnboarding();
+    markSignerReady();
   };
   const observer = new MutationObserver(check);
   observer.observe(body, { childList: true, subtree: true });
@@ -535,7 +570,7 @@ function watchBitHankoReady() {
 let signerLanguage = "en";
 try { signerLanguage = localStorage.getItem("bitwasm-language") === "ja" ? "ja" : "en"; } catch {}
 function bitHankoUrl() { return `bit-hanko/index.html?lang=${signerLanguage}`; }
-signerFrame.src = usingBitHanko ? bitHankoUrl() : "signer.html";
+signerFrame.src = { pico: "signer.html", "bit-hanko": bitHankoUrl(), seedsigner: "seedsigner/index.html?embed=fit", goldfish: "goldfish.html" }[signerKind];
 const cameraBeam = document.getElementById("camera-beam");
 const beamCone = document.getElementById("beam-cone");
 const beamAxis = document.getElementById("beam-axis");
@@ -1219,20 +1254,20 @@ function pausePsbtQrAnimation() {
 }
 
 function signerModule() {
-  if (usingBitHanko) return bitHankoModule;
+  if (signerKind !== "pico") return hostedModule;
   return signerFrame.contentWindow?.Module || null;
 }
 
-// BitHanko asks for a camera, and sees whatever part of the wallet's QR is inside the aiming frame
-let bitHankoCameraTimer;
-function connectBitHankoCamera() {
-  clearInterval(bitHankoCameraTimer);
+// The signer asks for a camera, and sees whatever part of the wallet's QR is inside the aiming frame
+let virtualCameraTimer;
+function connectVirtualCamera() {
+  clearInterval(virtualCameraTimer);
   setHwwCameraScanning(false);
   const canvas = Object.assign(document.createElement("canvas"), { width: 640, height: 480 });
   const context = canvas.getContext("2d");
   context.imageSmoothingEnabled = false;
   let track = null;
-  bitHankoCameraTimer = setInterval(() => {
+  virtualCameraTimer = setInterval(() => {
     if (!track) return;
     if (track.readyState === "ended") {
       track = null;
@@ -1256,19 +1291,19 @@ function connectBitHankoCamera() {
   signerFrame.contentWindow.navigator.mediaDevices.getUserMedia = async () => {
     const stream = canvas.captureStream(10);
     track = stream.getVideoTracks()[0];
-    setHwwCameraScanning(true);
+    if (signerKind !== "seedsigner") setHwwCameraScanning(true);
     return stream;
   };
 }
 
 function showPhoneDragHint() {
   document.getElementById("phone-bar-label").textContent = pageLanguage === "en" ? "Drag here to move" : "ここをドラッグして移動";
-  document.getElementById("phone-bar").setAttribute("aria-label", pageLanguage === "en" ? "Drag or use the arrow keys to move the phone" : "ドラッグまたは矢印キーでスマホを移動");
+  document.getElementById("phone-bar").setAttribute("aria-label", pageLanguage === "en" ? "Drag or use the arrow keys to move the signer" : "ドラッグまたは矢印キーで署名器を移動");
 }
 
-function connectBitHankoDrag() {
+function connectBarDrag() {
   const bar = document.getElementById("phone-bar");
-  hwwWindow.setAttribute("aria-label", "BitHanko");
+  hwwWindow.setAttribute("aria-label", document.getElementById(`use-${signerKind}`).textContent);
   bar.hidden = false;
   showPhoneDragHint();
   hwwWindow.addEventListener("pointerdown", event => {
@@ -1288,10 +1323,17 @@ function connectBitHankoDrag() {
   });
 }
 
-function bitHankoSignHint() {
-  return pageLanguage === "en"
+function signHint() {
+  if (usingBitHanko) return pageLanguage === "en"
     ? "In BitHanko, tap \"Sign a transaction\", then move the phone so this QR is inside its camera frame. After signing, press \"Close\", then \"Scan QR\" here."
     : "BitHankoで「取引に署名する」を押し、スマホを動かしてこのQRをカメラの枠に入れてください。署名したら、こちらで「Close」、続けて「Scan QR」を押してください。";
+  if (usingBoard) {
+    const button = signerKind === "goldfish" ? "Scan QR" : "Scan transaction";
+    return pageLanguage === "en"
+      ? `With the SeedQR loaded, choose "${button}" on the signer and move it so this QR is inside its camera frame. After signing, press "Close", then "Scan QR" here, and put the signer's screen in the wallet's camera frame.`
+      : `SeedQRを読み込んだ署名器で「${button}」を選び、このQRがカメラの枠に入るよう動かしてください。署名したら、こちらで「Close」、続けて「Scan QR」を押し、署名器の画面をWalletカメラの枠に入れてください。`;
+  }
+  return null;
 }
 
 // Draws the signed QR BitHanko is showing onto the wallet's decode canvas
@@ -1551,7 +1593,7 @@ function walletCameraFrameRect() {
 }
 
 function drawSignerCameraFrame(target) {
-  const lcd = signerFrame.contentDocument?.getElementById("lcd");
+  const lcd = signerFrame.contentDocument?.querySelector("#lcd, #screen");
   const screen = signerLcdRect(), view = walletCameraFrameRect();
   if (!lcd || !screen || !view.width || !view.height) return false;
   const context = target.getContext("2d", { willReadFrequently: true });
@@ -1734,7 +1776,7 @@ function showWalletSection(section) {
 
 // Clips recorded by walkthrough/record.mjs with CLIPS=1; the UI in them is in English
 function showOnboardingClip(name) {
-  const src = name ? `clips/${usingBitHanko ? "bit-hanko" : "pico"}-${name}.mp4` : null;
+  const src = name && !usingBoard ? `clips/${signerKind}-${name}.mp4` : null;
   if (onboardingClip.getAttribute("src") === src) return;
   onboardingClip.hidden = !src;
   if (!src) { onboardingClip.removeAttribute("src"); onboardingClip.load(); return; }
@@ -1759,9 +1801,9 @@ function renderOnboarding() {
   else if (activeTransaction && walletSectionForScreen(screen) !== "tx") instruction = "作成した取引のタブを開いて、署名に進んでください。";
   else if (activeTransaction && !txFinalized) instruction = "取引の内容を確認し、「Finalize Transaction for Signing」を押してください。";
   else if (activeTransaction && screen === "wallet-screen-tx") instruction = "「Show QR」で署名器に取引を渡します。署名が済んだら「Scan QR」で読み取ります。";
-  else if (activeTransaction) instruction = usingBitHanko ? bitHankoSignHint() : signerSeedLoaded
+  else if (activeTransaction) instruction = signHint() ?? (signerSeedLoaded
     ? "HWWで取引内容を確認して署名し、署名済みPSBTをWalletカメラで読み取ります。"
-    : "PSBT作成済みです。Signerで選択中のSeedQRを読み込み、続けて「Scan PSBT」を選んでください。";
+    : "PSBT作成済みです。Signerで選択中のSeedQRを読み込み、続けて「Scan PSBT」を選んでください。");
   else if (screen === "wallet-screen-receive") instruction = "受取用のアドレスとQRを表示しています。";
   else if (screen === "wallet-screen-utxos") instruction = "確定UTXOを確認できます。送金には金額と手数料を満たす1件が必要です。";
   else if (screen === "wallet-screen-addresses") instruction = "このウォレットの受取アドレスとおつりアドレスです。";
@@ -1793,7 +1835,7 @@ function renderOnboarding() {
 }
 
 function signerLcdRect() {
-  const lcd = signerFrame.contentDocument?.getElementById("lcd"), child = signerFrame.contentWindow;
+  const lcd = signerFrame.contentDocument?.querySelector("#lcd, #screen"), child = signerFrame.contentWindow;
   if (!lcd || !child) return null;
   const frame = signerFrame.getBoundingClientRect(), rect = lcd.getBoundingClientRect();
   return {
@@ -1805,7 +1847,7 @@ function signerLcdRect() {
 }
 
 function signerCameraGeometry() {
-  if (usingBitHanko) {
+  if (signerKind !== "pico") {
     const rect = document.getElementById("phone-lens").getBoundingClientRect();
     const lens = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     return { lens, view: { left: lens.x - 332, top: lens.y - 120, width: 320, height: 240 } };
@@ -2155,6 +2197,9 @@ async function scanSignedFrame(seen = new Set()) {
         receiveScanTimer = setTimeout(() => scanSignedFrame(seen), 120);
         return;
       }
+    } else if (usingBoard) {
+      if (!drawSignerCameraFrame(receiveDecodeCanvas)) throw new Error("Signer画面をPCカメラ範囲から取得できません。");
+      receiveContext.drawImage(receiveDecodeCanvas, 0, 0, receivePreview.width, receivePreview.height);
     } else {
       const captured = module.captureParentView?.(walletCameraFrameRect(), receivePreview) || false;
       if (!captured && !module?.parentSceneFailed?.()) {
@@ -2413,7 +2458,7 @@ try {
   demoWalletButtons.forEach((button, index) => button.addEventListener("click", () => selectDemoWallet(index)));
   amountInput.addEventListener("input", () => { amountEdited = true; });
   feeRateInput.addEventListener("input", setSuggestedDemoAmount);
-  if (usingBitHanko) connectBitHankoDrag();
+  if (signerKind !== "pico") connectBarDrag();
   selectDemoWallet(selectedDemoWalletIndex, { automatic: true });
   core = (await loadWasm("./sparrow-core.wasm").catch(() => { throw new Error("sparrow-core.wasm を読み込めません。"); })).exports;
   try { if ("BarcodeDetector" in window) qrDetector = new BarcodeDetector({ formats: ["qr_code"] }); } catch {}
@@ -2549,7 +2594,7 @@ try {
       utxo.changeIndex = inputKey.index;
       const built = buildPsbtBytes(utxo, Uint8Array.of(0, 20, ...destinationProgram), amount, feeRate);
       unsignedPsbt = built.psbt;
-      const urParts = core.encode(bytesToHex(unsignedPsbt), 70).split("\n");
+      const urParts = core.encode(bytesToHex(unsignedPsbt), QR_PART_BYTES).split("\n");
       activeTransaction = { unsignedTx: built.unsignedTx, utxo, source: inputKey, amount, fee: built.fee, destination: destinationAddress,
         change: built.change, useChange: built.useChange, txid: await transactionId(parseUnsignedTransaction(built.unsignedTx)) };
       scanButton.disabled = false;
@@ -2559,9 +2604,9 @@ try {
       psbtQrShouldPlay = true;
       result.hidden = false;
       qrTitle.textContent = "Unsigned PSBT · Animated QR";
-      qrHint.textContent = usingBitHanko ? bitHankoSignHint() : signerSeedLoaded
+      qrHint.textContent = signHint() ?? (signerSeedLoaded
         ? translateUiText("署名器で「Scan PSBT」を選ぶと、このQRを仮想カメラで読み取ります。", pageLanguage)
-        : translateUiText("SignerでSeedQRを読み込んでから「Scan PSBT」を選び、Walletカメラの枠に画面を合わせてください。", pageLanguage);
+        : translateUiText("SignerでSeedQRを読み込んでから「Scan PSBT」を選び、Walletカメラの枠に画面を合わせてください。", pageLanguage));
       renderNextPsbtFrame();
       downloadButton.disabled = false; toggleButton.disabled = false;
       const module = signerModule();

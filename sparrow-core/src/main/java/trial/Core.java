@@ -50,7 +50,8 @@ public class Core {
     /** Merges the signatures into the wallet's own PSBT. Throws unless they belong to this transaction and verify. */
     @JSExport
     public static String combine(String unsigned, String signed) throws Exception {
-        PSBT mine = new PSBT(Hex.decode(unsigned)), theirs = new PSBT(Hex.decode(signed));
+        // Signers may leave out what the wallet already has, so as in Sparrow the signatures are verified after merging
+        PSBT mine = new PSBT(Hex.decode(unsigned)), theirs = new PSBT(Hex.decode(signed), false);
         if (!mine.matches(theirs)) throw new IllegalArgumentException("the signed PSBT is for another transaction");
         mine.combine(theirs);
         mine.verifySignatures();
