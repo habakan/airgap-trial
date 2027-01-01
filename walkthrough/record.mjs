@@ -145,8 +145,11 @@ await wait(SIGNER === "pico" ? 1500 : 2500);
 
 await caption("2. In the wallet, create the transaction");
 await beginClip("create", "#wallet-laptop");
-await click(rect("#wallet-next-compose")); await wait(1500);
+await click(rect('[data-wallet-section="send"]')); await wait(1500);
 await click(rect("#create")); await wait(2500);
+const hasChange = await page.locator("#tx-diagram").getByText("Change").count() > 0;
+await click(rect("#finalize")); await wait(1000);
+await click(rect("#show-qr")); await wait(1500);
 await caption("The unsigned transaction (PSBT) becomes an animated QR");
 await wait(1500);
 await endClip();
@@ -159,7 +162,7 @@ if (SIGNER === "pico") {
   await aimSignerAt("#qr");
   await wait(3500);
   await caption("Check the amount, the fee, the recipient and the change on the signer’s own screen");
-  await key(4, 2600); await key(4, 2600); await key(4, 2600);
+  for (let i = 0; i < (hasChange ? 3 : 2); i++) await key(4, 2600);
   await caption("Approve with SIGN");
   await key(3, 1000); await key(4, 2500);
 } else {
@@ -184,16 +187,17 @@ await wait(500);
 
 await caption("4. Scan the signed QR with the wallet camera");
 await beginClip("return");
+const openScan = async () => { await click(rect("#close-qr")); await wait(800); await click(rect("#open-signed-scan")); };
 if (SIGNER === "pico") {
   await dragSignerBy(420, 0); await wait(600);
-  await click(rect("#open-signed-scan")); await wait(1500);
+  await openScan(); await wait(1500);
   const [lx, ly] = center(await inSigner(".device canvas")), [cx, cy] = center(await rect("#wallet-camera-frame"));
   await dragSignerBy(cx - lx, cy - ly);
 } else {
   await wait(1000);
-  await click(rect("#open-signed-scan"));
+  await openScan();
 }
-await page.waitForFunction(() => !document.getElementById("wallet-screen-broadcast").hidden, null, { timeout: 30000 });
+await page.waitForFunction(() => !document.getElementById("signed-result").hidden, null, { timeout: 30000 });
 await caption("The wallet received the signed transaction, ready to broadcast");
 await wait(2500);
 await endClip(...SIGNER === "pico" ? ["#hww-window", "#wallet-camera-frame"] : ["#wallet-laptop"]);
