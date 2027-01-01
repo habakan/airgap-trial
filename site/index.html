@@ -360,10 +360,9 @@ button:disabled { opacity:.45; cursor:default; }
 <script src="./jsQR.min.js"></script>
 <script type="module">
 import createSendSupport from "./send_support.js";
-import { Parser } from "./parser.mjs";
+import { load as loadWasm } from "./teavm-runtime.js";
 
 const API = "https://mempool.space/signet/api";
-const PARSER_SHA256 = "b23c0dd04ef37582504b16ade472de62aa4e4038ffb142a79004ec98208bb88b";
 const MAX_INDEX = 999;
 const DEMO_WALLETS = [
   { name: "テストウォレット A", address: "tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl", seedqr: "0000".repeat(11) + "0003", descriptor: "wpkh([73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M/<0;1>/*)", balance: null, utxoCount: null, largestUtxo: 0 },
@@ -500,7 +499,7 @@ const walletLaptop = document.getElementById("wallet-laptop");
 const walletCameraLens = document.getElementById("wallet-camera-lens");
 const walletCameraFrame = document.getElementById("wallet-camera-frame");
 const encoder = new TextEncoder();
-let support, parser, wallet = null, source = null, signedPsbt = null, rawTransaction = null, signedHandled = false;
+let support, core, wallet = null, source = null, signedPsbt = null, rawTransaction = null, signedHandled = false;
 let signerSeedLoaded = false;
 let confirmedUtxoCount = null, fundingLookupFailed = false, sourceChecking = false, broadcastPending = false, broadcasted = false;
 let addressUtxos = [], utxoLookupStatus = "idle", transactionHistory = [], transactionLookupStatus = "idle", transactionRequest = 0;
@@ -742,7 +741,7 @@ const translationPairs = [
   ["署名済みPSBTを受信しました", "Signed PSBT received"],
   ["署名済みPSBTを受信し、取引内容を検証しています…", "Signed PSBT received. Verifying the transaction…"],
   ["署名済みPSBTを受信しました。取引内容を検証しています…", "Signed PSBT received. Verifying the transaction…"],
-  ["署名済みPSBTを受信し、送金内容と署名を検証しました。", "Signed PSBT received. Transaction details and signature verified."],
+  ["署名済みPSBTを受信し、送金内容と署名をSparrowのライブラリで検証しました。", "Signed PSBT received. Transaction details and signature verified with Sparrow's library."],
   ["Signerの画面を準備しています。", "Preparing the signer display."],
   ["PCカメラ映像を準備しています。映像はWalletの位置に追従します。", "Preparing the PC camera view. It follows the wallet position."],
   ["PCカメラ映像を準備しています。Walletを動かすと照準範囲も移動します。", "Preparing the PC camera view. Move the wallet to move the scan area."],
@@ -760,7 +759,6 @@ const translationPairs = [
   ["先にウォレットを読み込んでください。", "Load the wallet first."],
   ["送金元アドレスを読み込み直してください。", "Reload the source address."],
   ["送金額は0より大きく、2100万 BTC 以下にしてください。", "Amount must be greater than zero and no more than 21 million BTC."],
-  ["PSBTをURに変換できませんでした。", "Could not encode the PSBT as UR."],
   ["ページ内署名器が起動していません。", "The signer embedded in this page is not ready."],
   ["署名済みPSBTの取引内容が作成時から変わっています。", "The signed PSBT transaction differs from the one that was created."],
   ["このページはP2WPKHの1入力取引だけを確定できます。", "This page can finalize only one-input P2WPKH transactions."],
@@ -789,8 +787,6 @@ const translationPairs = [
   ["送金額と手数料をまかなえるUTXOが1件ありません。ウォレット側でコインをまとめてください。", "No single UTXO can cover the amount and fee. Consolidate coins in the wallet first."],
   ["confirmed UTXO がありません。送金元アドレスにSignetテストコインを用意してください。", "No confirmed UTXOs. Fund the source address with Signet test coins."],
   ["UTXOの残高が送金額と手数料に足りません。", "The UTXO balance is too small to cover the amount and fee."],
-  ["PSBTがparser.wasmの上限を超えています。", "The PSBT exceeds the parser.wasm size limit."],
-  ["parser.wasmの出力領域が不正です。", "The parser.wasm output buffer is invalid."],
   ["URフレームをQRに変換できませんでした。", "Could not render the UR frame as a QR code."],
   ["取引データが途中で切れています。", "The transaction data is truncated."],
   ["取引データの長さが大きすぎます。", "The transaction data is too large."],
@@ -806,9 +802,8 @@ const translationPairs = [
   ["witness UTXOが短すぎます。", "The witness UTXO is too short."],
   ["witness UTXOのscript長が不正です。", "The witness UTXO script length is invalid."],
   ["署名器からPSBTを受け取れませんでした。", "Could not receive a PSBT from the signer."],
-  ["署名器からPSBT以外のURを受信しました。", "Received a non-PSBT UR from the signer."],
   ["Signer画面をPCカメラ範囲から取得できません。", "Could not capture the signer display in the PC camera area."],
-  ["parser.wasm を読み込めません。", "Could not load parser.wasm."],
+  ["sparrow-core.wasm を読み込めません。", "Could not load sparrow-core.wasm."],
   ["送金元アドレスを入力してください。", "Enter a source address."],
   ["送金元アドレスを読み込んでください。", "Load the source address first."],
   ["先に署名器でSeedQRを読み込んでください。", "Load a SeedQR on the signer first."],
@@ -861,6 +856,7 @@ function translateUiText(value, language = pageLanguage) {
       .replace(/^送金先: (.+)$/, "Recipient: $1")
       .replace(/^txid: (.+)$/, "txid: $1")
       .replace(/^raw transaction: (.+)$/, "Raw transaction: $1")
+      .replace(/^検証: Sparrow (.+)のdrongo$/, "Verified by: drongo from Sparrow $1")
       .replace(/^署名済みPSBTを受信しました。$/, "Signed PSBT received.")
       .replace(/^confirmed UTXO (\d+)件$/, "$1 confirmed UTXO")
       .replace(/^confirmed UTXO (\d+)件を確認しました。送金内容を作成できます。$/, "$1 confirmed UTXO found. You can create the transaction.")
@@ -880,6 +876,7 @@ function translateUiText(value, language = pageLanguage) {
       .replace(/^Input: (.+)$/, "入力: $1")
       .replace(/^Recipient: (.+)$/, "送金先: $1")
       .replace(/^Raw transaction: (.+)$/, "raw transaction: $1")
+      .replace(/^Verified by: drongo from Sparrow (.+)$/, "検証: Sparrow $1のdrongo")
       .replace(/^Signed PSBT received\.$/, "署名済みPSBTを受信しました。")
       .replace(/^(\d+) confirmed UTXO$/, "confirmed UTXO $1件")
       .replace(/^(\d+) confirmed UTXO found\. You can create the transaction\.$/, "confirmed UTXO $1件を確認しました。送金内容を作成できます。")
@@ -1125,14 +1122,6 @@ function buildPsbtBytes(utxo, destinationScript, amount, feeRate) {
     ...outputMaps,
   ]);
   return { psbt, unsignedTx, fee, change, useChange };
-}
-
-function encodePsbt(module, psbt, fragmentLen) {
-  if (psbt.length > module.inputCapacity) throw new Error("PSBTがparser.wasmの上限を超えています。");
-  const memory = new Uint8Array(module.exports.memory.buffer), offset = module.exports.parser_output();
-  if (offset < 0 || offset + psbt.length > memory.length) throw new Error("parser.wasmの出力領域が不正です。");
-  memory.set(psbt, offset);
-  return module.urEncode(psbt.length, fragmentLen);
 }
 
 function paintQr(text, target = canvas) {
@@ -1945,7 +1934,7 @@ function stopWalletScan(message = "") {
 
 function startWalletScan() {
   if (!activeTransaction || signedHandled || walletScanActive) return;
-  parser.urReset();
+  core.reset();
   signedHandled = false;
   walletScanActive = true;
   scanButton.disabled = false;
@@ -1965,20 +1954,20 @@ async function handleSignedPsbt(psbt) {
   signedHandled = true;
   stopWalletScan("署名済みPSBTを受信しました。取引内容を検証しています…");
   try {
-    signedPsbt = psbt;
+    signedPsbt = hex(core.combine(bytesToHex(unsignedPsbt), psbt));
     const finalized = finalizeSignedPsbt(signedPsbt, activeTransaction.source, activeTransaction.unsignedTx);
     rawTransaction = finalized.raw;
     const txid = await transactionId(finalized.tx);
     document.getElementById("signed-details").textContent =
       `署名済みPSBTを受信しました。\n送金額: ${formatBtc(activeTransaction.amount)} BTC\n` +
       `送金先: ${activeTransaction.destination}\n手数料: ${activeTransaction.fee} sat\n` +
-      `txid: ${txid}\nraw transaction: ${rawTransaction.length} bytes`;
+      `txid: ${txid}\nraw transaction: ${rawTransaction.length} bytes\n検証: Sparrow 2.5.7のdrongo`;
     signedResult.hidden = false;
     broadcastButton.disabled = false;
     scanButton.disabled = true;
     openSignedScanButton.disabled = true;
     scanButton.textContent = translateUiText("署名済みPSBTを受信しました", pageLanguage);
-    scanStatus.textContent = "署名済みPSBTを受信し、送金内容と署名を検証しました。";
+    scanStatus.textContent = "署名済みPSBTを受信し、送金内容と署名をSparrowのライブラリで検証しました。";
     showWalletScreen("wallet-screen-broadcast");
   } catch (error) {
     signedHandled = false;
@@ -2027,14 +2016,13 @@ async function scanSignedFrame(seen = new Set()) {
       text = window.jsQR(image.data, image.width, image.height)?.data || null;
     }
     if (text?.startsWith("UR:")) {
-      const completed = parser.urReceive(text);
+      const completed = core.receive(text);
       const part = text.match(/\/(\d+)-(\d+)\//);
       if (part) seen.add(part[1]);
       scanStatus.textContent = part
-        ? `署名済みPSBTを読み取り中 · ${seen.size}フレーム取得 · UR ${parser.urProgress}`
-        : `署名済みPSBTを読み取り中 · UR ${parser.urProgress}`;
+        ? `署名済みPSBTを読み取り中 · ${seen.size}フレーム取得 · UR ${core.percent()}%`
+        : `署名済みPSBTを読み取り中 · UR ${core.percent()}%`;
       if (completed) {
-        if (parser.urKind !== "psbt") throw new Error("署名器からPSBT以外のURを受信しました。");
         await handleSignedPsbt(completed);
       }
     }
@@ -2320,11 +2308,7 @@ try {
   feeRateInput.addEventListener("input", setSuggestedDemoAmount);
   if (usingBitHanko) connectBitHankoDrag();
   selectDemoWallet(selectedDemoWalletIndex, { automatic: true });
-  const parserBytes = await fetch("./parser.wasm").then(r => {
-    if (!r.ok) throw new Error("parser.wasm を読み込めません。");
-    return r.arrayBuffer();
-  });
-  parser = await Parser.load(parserBytes, { sha256: PARSER_SHA256 });
+  core = (await loadWasm("./sparrow-core.wasm").catch(() => { throw new Error("sparrow-core.wasm を読み込めません。"); })).exports;
   try { if ("BarcodeDetector" in window) qrDetector = new BarcodeDetector({ formats: ["qr_code"] }); } catch {}
   qrActions.hidden = true;
   walletLaptop.addEventListener("pointerdown", event => {
@@ -2453,9 +2437,7 @@ try {
       utxo.changeIndex = inputKey.index;
       const built = buildPsbtBytes(utxo, Uint8Array.of(0, 20, ...destinationProgram), amount, feeRate);
       unsignedPsbt = built.psbt;
-      const ur = encodePsbt(parser, unsignedPsbt, 70);
-      const urParts = Array.from({ length: ur.seqLen }, () => ur.next());
-      if (!urParts.length) throw new Error("PSBTをURに変換できませんでした。");
+      const urParts = core.encode(bytesToHex(unsignedPsbt), 70).split("\n");
       activeTransaction = { unsignedTx: built.unsignedTx, utxo, source: inputKey, amount, fee: built.fee, destination: destinationAddress,
         change: built.change, useChange: built.useChange };
       scanButton.disabled = false;

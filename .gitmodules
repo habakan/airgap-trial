@@ -4,3 +4,6 @@
 [submodule "vendor/bit-hanko"]
 	path = vendor/bit-hanko
 	url = https://github.com/habakan/bit-hanko.git
+[submodule "vendor/drongo"]
+	path = vendor/drongo
+	url = https://github.com/sparrowwallet/drongo.git
