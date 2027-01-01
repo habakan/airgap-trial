@@ -1781,7 +1781,7 @@ function showWalletSection(section) {
 
 // Clips recorded by walkthrough/record.mjs with CLIPS=1; the UI in them is in English
 function showOnboardingClip(name) {
-  const src = name && !usingBoard ? `clips/${signerKind}-${name}.mp4` : null;
+  const src = name ? `clips/${signerKind}-${name}.mp4` : null;
   if (onboardingClip.getAttribute("src") === src) return;
   onboardingClip.hidden = !src;
   if (!src) { onboardingClip.removeAttribute("src"); onboardingClip.load(); return; }

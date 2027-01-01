@@ -1,12 +1,13 @@
 // Records a walkthrough of the trial: loads the test seed and signs a PSBT over QR codes. It stops before broadcasting.
-// usage: CHROME=<chromium binary> node record.mjs pico|bit-hanko [base url]
+// usage: CHROME=<chromium binary> node record.mjs pico|bit-hanko|seedsigner|goldfish [base url]
 import { chromium } from "playwright-core";
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 
 const SIGNER = process.argv[2] ?? "pico";
-if (!["pico", "bit-hanko"].includes(SIGNER)) throw new Error(`unknown signer: ${SIGNER}`);
+const NAMES = { pico: "a Pico signer", "bit-hanko": "BitHanko on a phone", seedsigner: "SeedSigner on a Pico", goldfish: "a Goldfish signer" };
+if (!NAMES[SIGNER]) throw new Error(`unknown signer: ${SIGNER}`);
 const BASE = process.argv[3] ?? "http://localhost:8000/";
-// The phone is taller than the Pico, and has to reach the SeedQR at the top
+// The other signers are taller than the Pico or have a bar above them, and have to reach the SeedQR at the top
 const SIZE = { width: 1440, height: SIGNER === "pico" ? 1200 : 1300 };
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 const context = await browser.newContext({ viewport: SIZE, recordVideo: { dir: "out/raw", size: SIZE } });
@@ -88,7 +89,20 @@ async function endClip(...selectors) {
   clip = null;
 }
 
-// Drags from the Pico's frame, away from its buttons, or from the phone's bar
+// SeedSigner's joystick press, by far the most used of its keys
+const press = async (pause = 2200) => { await click(inSigner('button[data-gp="26"]')); await wait(pause); };
+// A point on Goldfish's 240x320 touch screen
+const lcdPoint = async (x, y) => { const l = await inSigner("#lcd"); return [l.x + x * l.w / 240, l.y + y * l.h / 320]; };
+const tapLcd = async (x, y, pause = 2000) => { await clickAt(...await lcdPoint(x, y)); await wait(pause); };
+async function slideToSign() {
+  const [x, y] = await lcdPoint(30, 249), [end] = await lcdPoint(225, 249);
+  await moveTo(x, y);
+  await showPointer(x, y, true); await page.mouse.down();
+  await moveTo(end, y, { down: true });
+  await wait(200); await page.mouse.up(); await showPointer(end, y, false);
+}
+
+// Drags from the Pico's frame, away from its buttons, or from the bar above the others
 async function dragSignerBy(dx, dy) {
   const d = SIGNER === "pico" ? await inSigner(".device") : await rect("#phone-bar");
   const x = SIGNER === "pico" ? d.x + d.w * .7 : d.x + d.w / 2, y = SIGNER === "pico" ? d.y + 15 : d.y + d.h / 2;
@@ -112,10 +126,11 @@ async function tapPhone(locator, pause = 1500) {
   await wait(pause);
 }
 
-await page.goto(SIGNER === "pico" ? BASE : `${BASE}?signer=bit-hanko`);
-await (SIGNER === "pico" ? signer.locator(".device canvas") : signer.getByText("Scan your backup QR")).waitFor();
+await page.goto(`${BASE}?signer=${SIGNER}`);
+await { pico: signer.locator(".device canvas"), "bit-hanko": signer.getByText("Scan your backup QR"), seedsigner: signer.locator("#screen"), goldfish: signer.locator("#lcd") }[SIGNER].waitFor();
+if (SIGNER === "seedsigner") await page.waitForFunction(() => document.getElementById("signer").contentWindow.seedsigner?.screen === "MainMenuView", null, { timeout: 30000 });
 await page.waitForFunction(() => /[1-9]/.test(document.getElementById("wallet-balance")?.textContent ?? ""), null, { timeout: 30000 });
-await caption(`A test-network trial: a watch-only wallet and ${SIGNER === "pico" ? "a Pico signer" : "BitHanko on a phone"}, linked only by QR codes`);
+await caption(`A test-network trial: a watch-only wallet and ${NAMES[SIGNER]}, linked only by QR codes`);
 await wait(3500);
 await page.evaluate(() => scrollTo({ top: 300, behavior: "smooth" }));
 await wait(1500);
@@ -125,17 +140,28 @@ if (SIGNER === "pico") {
   await caption("1. On the signer, choose “Scan SeedQR”");
   await wait(1500);
   await key(4, 800);
+} else if (SIGNER === "seedsigner") {
+  await caption("1. On SeedSigner, choose “Scan”");
+  await wait(1000);
+  await press(1200);
+} else if (SIGNER === "goldfish") {
+  await caption("1. On Goldfish, tap “Scan”");
+  await wait(1000);
+  await tapLcd(120, 257, 800);
 } else {
   await caption("1. In BitHanko, tap “Scan your backup QR”");
   await wait(1000);
   await tapPhone(signer.getByText("Scan your backup QR"), 800);
 }
-await caption(`Move the ${SIGNER === "pico" ? "signer" : "phone"} so its camera sees the public test SeedQR`);
+await caption(`Move the ${SIGNER === "bit-hanko" ? "phone" : "signer"} so its camera sees the public test SeedQR`);
 await aimSignerAt("#seed-qr");
 await wait(2500);
 if (SIGNER === "bit-hanko") {
   await caption("Compare the fingerprint, then open the wallet");
   await tapPhone(signer.getByText("Open the wallet"));
+} else if (SIGNER === "seedsigner") {
+  await caption("Compare the fingerprint, then choose “Done”");
+  await press(1500);
 }
 await caption("The key is loaded on the signer. The wallet only knows the public side");
 await wait(SIGNER === "pico" ? 2000 : 1000);
@@ -165,6 +191,26 @@ if (SIGNER === "pico") {
   for (let i = 0; i < (hasChange ? 3 : 2); i++) await key(4, 2600);
   await caption("Approve with SIGN");
   await key(3, 1000); await key(4, 2500);
+} else if (SIGNER === "seedsigner") {
+  await caption("3. Choose “Scan transaction” and point the signer at the QR");
+  await press(1000);
+  await aimSignerAt("#qr");
+  await page.waitForFunction(() => document.getElementById("signer").contentWindow.seedsigner.screen === "PSBTOverviewView", null, { timeout: 20000 });
+  await wait(2000);
+  await caption("Check the amount, the fee, the recipient and the change on the signer’s own screen");
+  for (let i = 0; i < 4; i++) await press(2400);
+  await caption("Approve the transaction");
+  await press(3000);
+} else if (SIGNER === "goldfish") {
+  await caption("3. Tap “Scan QR” and point the signer at the QR");
+  await tapLcd(120, 262, 800);
+  await aimSignerAt("#qr");
+  await page.waitForFunction(() => document.getElementById("phone-bar-label").textContent === "Drag here to move", null, { timeout: 20000 });
+  await wait(2000);
+  await caption("Check the amount, the fee, the recipient and the change on the signer’s own screen");
+  for (let i = 0; i < (hasChange ? 3 : 2); i++) await tapLcd(120, 270, 2400);
+  await caption("Slide to sign");
+  await slideToSign(); await wait(1500);
 } else {
   await caption("3. Tap “Sign a transaction” and point the phone at the QR");
   await tapPhone(signer.getByText("Sign a transaction"), 800);
@@ -188,10 +234,10 @@ await wait(500);
 await caption("4. Scan the signed QR with the wallet camera");
 await beginClip("return");
 const openScan = async () => { await click(rect("#close-qr")); await wait(800); await click(rect("#open-signed-scan")); };
-if (SIGNER === "pico") {
+if (SIGNER !== "bit-hanko") {
   await dragSignerBy(420, 0); await wait(600);
   await openScan(); await wait(1500);
-  const [lx, ly] = center(await inSigner(".device canvas")), [cx, cy] = center(await rect("#wallet-camera-frame"));
+  const [lx, ly] = center(await inSigner({ pico: ".device canvas", seedsigner: "#screen", goldfish: "#lcd" }[SIGNER])), [cx, cy] = center(await rect("#wallet-camera-frame"));
   await dragSignerBy(cx - lx, cy - ly);
 } else {
   await wait(1000);
@@ -200,7 +246,7 @@ if (SIGNER === "pico") {
 await page.waitForFunction(() => !document.getElementById("signed-result").hidden, null, { timeout: 30000 });
 await caption("The wallet received the signed transaction, ready to broadcast");
 await wait(2500);
-await endClip(...SIGNER === "pico" ? ["#hww-window", "#wallet-camera-frame"] : ["#wallet-laptop"]);
+await endClip(...SIGNER === "bit-hanko" ? ["#wallet-laptop"] : ["#hww-window", "#wallet-camera-frame"]);
 await wait(500);
 
 await caption("Only QR codes crossed the air gap. Try it yourself on this page");

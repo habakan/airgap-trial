@@ -8,7 +8,11 @@ Try an air-gapped Bitcoin transaction in the browser with a public test seed, on
 |---|---|
 | <img src="docs/walkthrough-pico.gif" alt="Walkthrough with the Pico signer" width="400"> | <img src="docs/walkthrough-bit-hanko.gif" alt="Walkthrough with BitHanko" width="400"> |
 
-Both walkthroughs stop before broadcasting, and play at 1.5× speed.
+| SeedSigner | Goldfish |
+|---|---|
+| <img src="docs/walkthrough-seedsigner.gif" alt="Walkthrough with SeedSigner" width="400"> | <img src="docs/walkthrough-goldfish.gif" alt="Walkthrough with Goldfish" width="400"> |
+
+The walkthroughs stop before broadcasting, and play at 1.5× speed.
 
 The page is a demo wallet with a signer beside it: Pico, BitHanko, SeedSigner or [Goldfish](https://goldfish.getalby.com/), Alby's signer. The two exchange the transaction only as QR codes. The BitHanko demo itself is not modified: the page answers its camera request with whatever part of the wallet's QR is inside the phone's aiming frame, and decodes the signed QR it displays.
 

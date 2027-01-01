@@ -1,5 +1,5 @@
 // Cuts the guide clips out of a CLIPS=1 recording into site/clips/.
-// usage: node clips.mjs pico|bit-hanko
+// usage: node clips.mjs pico|bit-hanko|seedsigner|goldfish
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 
