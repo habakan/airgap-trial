@@ -1268,7 +1268,9 @@ function connectVirtualCamera() {
   setHwwCameraScanning(false);
   const canvas = Object.assign(document.createElement("canvas"), { width: 640, height: 480 });
   const context = canvas.getContext("2d");
-  context.imageSmoothingEnabled = false;
+  context.imageSmoothingQuality = "high";
+  // A perfectly still picture leaves some QR parts unreadable however often they repeat
+  const shake = () => Math.random() * 4 - 2;
   let track = null;
   virtualCameraTimer = setInterval(() => {
     if (!track) return;
@@ -1289,7 +1291,7 @@ function connectVirtualCamera() {
     if (right <= left || bottom <= top) return;
     context.drawImage(qr, (left - rect.left) / rect.width * sourceWidth, (top - rect.top) / rect.height * sourceHeight,
       (right - left) / rect.width * sourceWidth, (bottom - top) / rect.height * sourceHeight,
-      (left - view.left) * 2, (top - view.top) * 2, (right - left) * 2, (bottom - top) * 2);
+      (left - view.left) * 2 + shake(), (top - view.top) * 2 + shake(), (right - left) * 2, (bottom - top) * 2);
   }, 100);
   signerFrame.contentWindow.navigator.mediaDevices.getUserMedia = async () => {
     const stream = canvas.captureStream(10);
