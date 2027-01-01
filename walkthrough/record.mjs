@@ -115,7 +115,7 @@ async function tapPhone(locator, pause = 1500) {
 await page.goto(SIGNER === "pico" ? BASE : `${BASE}?signer=bit-hanko`);
 await (SIGNER === "pico" ? signer.locator(".device canvas") : signer.getByText("Scan your backup QR")).waitFor();
 await page.waitForFunction(() => /[1-9]/.test(document.getElementById("wallet-balance")?.textContent ?? ""), null, { timeout: 30000 });
-await caption(`A signet-only trial: a watch-only wallet and ${SIGNER === "pico" ? "a Pico signer" : "BitHanko on a phone"}, linked only by QR codes`);
+await caption(`A test-network trial: a watch-only wallet and ${SIGNER === "pico" ? "a Pico signer" : "BitHanko on a phone"}, linked only by QR codes`);
 await wait(3500);
 await page.evaluate(() => scrollTo({ top: 300, behavior: "smooth" }));
 await wait(1500);

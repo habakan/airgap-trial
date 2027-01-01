@@ -1,6 +1,6 @@
 # Airgap trial
 
-Try an air-gapped Bitcoin transaction in the browser, on signet, with a public test seed. Never use it for coins with value.
+Try an air-gapped Bitcoin transaction in the browser with a public test seed, on [Mutinynet](https://mutinynet.com/), a signet with a block about every 30 seconds. Never use it for coins with value.
 
 **[Open the trial](https://habakan.github.io/airgap-trial/)** · [with BitHanko](https://habakan.github.io/airgap-trial/?signer=bit-hanko) · [with SeedSigner](https://habakan.github.io/airgap-trial/?signer=seedsigner) · [with Goldfish](https://habakan.github.io/airgap-trial/?signer=goldfish)
 
@@ -56,7 +56,7 @@ cd walkthrough && pnpm install
 CHROME=<path to a Chromium binary> node record.mjs pico http://localhost:8000/   # or bit-hanko
 ```
 
-With `CLIPS=1` it hides the captions and writes where each step happens; `node clips.mjs pico` then cuts the short clips the page's guide plays into `site/clips/`. The video lands in `walkthrough/out/`; the GIFs in `docs/` were made from it with ffmpeg at 640 px and 6 fps. The run needs a confirmed UTXO on one of the test wallets.
+With `CLIPS=1` it hides the captions and writes where each step happens; `node clips.mjs pico` then cuts the short clips the page's guide plays into `site/clips/`. The video lands in `walkthrough/out/`; the GIFs in `docs/` were made from it with ffmpeg at 640 px and 6 fps. The run needs a confirmed UTXO on one of the test wallets; `mutinynet-cli onchain <address>` gets one from the [faucet](https://faucet.mutinynet.com/).
 
 ## Hosting
 

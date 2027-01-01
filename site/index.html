@@ -196,7 +196,7 @@ button:disabled { opacity:.45; cursor:default; }
 <main>
 <div class="page-heading">
   <div><h1>画面上で仮想AirGap取引を体験</h1>
-  <p>画面上のウォレットと署名器を操作し、PSBTの作成・署名からSignetへのテスト送金まで体験できます。</p></div>
+  <p>画面上のウォレットと署名器を操作し、PSBTの作成・署名からMutinynetへのテスト送金まで体験できます。</p></div>
   <div class="page-controls">
   <nav class="language-switch signer-switch" aria-label="Signer">
     <a href="?signer=pico" id="use-pico">Pico</a>
@@ -210,7 +210,7 @@ button:disabled { opacity:.45; cursor:default; }
   </div>
   </div>
 </div>
-<div class="warning">このページはsignet専用です。公開デモウォレットは誰でも使えます。実際の価値があるコインや秘密鍵は絶対に使わないでください。UTXO照会とブロードキャストにはmempool.space signet APIを使います。</div>
+<div class="warning">このページは、約30秒ごとにブロックができるsignet「Mutinynet」専用です。公開デモウォレットは誰でも使えます。実際の価値があるコインや秘密鍵は絶対に使わないでください。UTXO照会とブロードキャストにはmutinynet.comのAPIを使います。</div>
 <section class="wallet seed-stage">
   <div class="wallet-qr-panel seed-qr-panel" id="seed-result">
     <h3 id="seedqr-title">公開テストウォレットを選択</h3>
@@ -251,7 +251,7 @@ button:disabled { opacity:.45; cursor:default; }
 <div class="experience-layout">
 <section class="onboarding" aria-labelledby="onboarding-title">
   <div class="onboarding-header">
-    <div><span class="onboarding-kicker">SIGNET 送金ガイド</span><h2 id="onboarding-title">送金の流れ</h2></div>
+    <div><span class="onboarding-kicker">MUTINYNET 送金ガイド</span><h2 id="onboarding-title">送金の流れ</h2></div>
     <span class="onboarding-count" id="onboarding-count">ステップ 1 / 5</span>
   </div>
   <ol class="onboarding-steps" aria-label="送金の進行状況">
@@ -259,7 +259,7 @@ button:disabled { opacity:.45; cursor:default; }
     <li class="onboarding-step" data-onboarding-step="2"><span class="onboarding-step-number">2</span><span>HWW準備</span></li>
     <li class="onboarding-step" data-onboarding-step="3"><span class="onboarding-step-number">3</span><span>送金内容</span></li>
     <li class="onboarding-step" data-onboarding-step="4"><span class="onboarding-step-number">4</span><span>HWW署名</span></li>
-    <li class="onboarding-step" data-onboarding-step="5"><span class="onboarding-step-number">5</span><span>Signetへ送信</span></li>
+    <li class="onboarding-step" data-onboarding-step="5"><span class="onboarding-step-number">5</span><span>Mutinynetへ送信</span></li>
   </ol>
   <video class="onboarding-clip" id="onboarding-clip" muted loop playsinline hidden aria-label="この手順の操作例"></video>
   <div class="onboarding-action"><strong>次にすること</strong><p id="onboarding-instruction" aria-live="polite">残高と取引履歴を確認できます。送金は「Send」から始めます。</p></div>
@@ -272,7 +272,7 @@ button:disabled { opacity:.45; cursor:default; }
     <div class="wallet-tabs">
       <span class="wallet-tab" data-active="true"><button type="button" id="tab-wallet"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><span id="wallet-title-name">テストウォレット A</span></button></span>
       <span class="wallet-tab" id="tab-tx" hidden><button type="button" id="open-tx"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span id="tab-tx-name"></span></button><button type="button" id="close-tx" aria-label="取引を閉じる">×</button></span>
-      <span class="network-badge" translate="no">Signet</span>
+      <span class="network-badge" translate="no">Mutinynet</span>
     </div>
     <div class="wallet-body">
       <nav class="wallet-nav" aria-label="ウォレットメニュー">
@@ -291,10 +291,11 @@ button:disabled { opacity:.45; cursor:default; }
           <div class="sp-field"><span translate="no">Balance:</span><span><strong class="sp-mono" id="wallet-balance">—</strong></span></div>
           <div class="sp-field"><span translate="no">Mempool:</span><span class="sp-mono" id="mempool-balance">—</span></div>
           <div class="sp-field"><span translate="no">Transactions:</span><span class="sp-input"><span class="sp-mono" id="transaction-count">—</span><button class="sp" id="refresh-balance" type="button">残高を再確認</button></span></div>
-          <p class="hint" id="wallet-balance-hint">Signet残高を照会しています…</p>
+          <p class="hint" id="wallet-balance-hint">Mutinynet残高を照会しています…</p>
+          <p class="hint" id="faucet-hint" hidden><a href="https://faucet.mutinynet.com/" target="_blank" rel="noreferrer">faucetで送金元アドレスに補充する（GitHubログインが必要）</a></p>
           <p class="hint" id="wallet-status" aria-live="polite">署名器を起動しています。</p>
           <table class="sp-table"><thead translate="no"><tr><th>Date</th><th>Transaction</th><th class="number">Value</th><th class="number">Balance</th></tr></thead><tbody id="transaction-list"></tbody></table>
-          <p class="hint" id="transaction-status" aria-live="polite">Signetの取引履歴を照会しています…</p>
+          <p class="hint" id="transaction-status" aria-live="polite">Mutinynetの取引履歴を照会しています…</p>
         </section>
         <section class="wallet-screen" id="wallet-screen-compose" hidden>
           <h2 translate="no">Send</h2>
@@ -389,7 +390,7 @@ button:disabled { opacity:.45; cursor:default; }
           <div class="sp-field"><span translate="no">Fingerprint:</span><code id="settings-fingerprint" translate="no">—</code></div>
           <div class="sp-field"><span translate="no">Derivation:</span><code id="settings-path" translate="no">—</code></div>
           <hr>
-          <p class="hint">残高の照会と送信にはmempool.spaceのSignet APIを使います。</p>
+          <p class="hint">残高の照会と送信にはmutinynet.comのAPIを使います。</p>
           <p class="hint">このブラウザ版と公開デモシードはテスト専用です。実際の資産や秘密鍵を使わないでください。</p>
           <p class="hint">ウォレットを切り替える場合は、画面上部のSeedQR選択から切り替えてください。</p>
         </section>
@@ -438,7 +439,8 @@ button:disabled { opacity:.45; cursor:default; }
 import createSendSupport from "./send_support.js";
 import { load as loadWasm } from "./teavm-runtime.js";
 
-const API = "https://mempool.space/signet/api";
+const EXPLORER = "https://mutinynet.com";
+const API = EXPLORER + "/api";
 const MAX_INDEX = 999;
 const DEMO_WALLETS = [
   { name: "テストウォレット A", address: "tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl", seedqr: "0000".repeat(11) + "0003", descriptor: "wpkh([73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M/<0;1>/*)", balance: null, utxoCount: null, largestUtxo: 0 },
@@ -625,18 +627,18 @@ const translationPairs = [
   ["取引タブを開いています。別の取引を作るには、そのタブを閉じてください。", "A transaction tab is open. Close it to create another transaction."],
   ["1件の確定UTXOを使う取引を作ります。金額は最大のUTXOに合わせて提案します。", "The transaction spends one confirmed UTXO. The suggested amount is based on the largest one."],
   ["それぞれ最初の10件です。このデモが残高を照会するのは、受取アドレスの1件目だけです。", "The first 10 of each. This demo only looks up the balance of the first receive address."],
-  ["残高の照会と送信にはmempool.spaceのSignet APIを使います。", "Balances and broadcasting use the mempool.space Signet API."],
+  ["残高の照会と送信にはmutinynet.comのAPIを使います。", "Balances and broadcasting use the mutinynet.com API."],
   ["Sparrow風のデモです。Sparrow Walletの公式ページではありません。", "A demo in the style of Sparrow. Not affiliated with Sparrow Wallet."],
   ["取引を閉じる", "Close transaction"],
   ["取引の図", "Transaction diagram"],
   ["未署名PSBTのQR", "Unsigned PSBT QR"],
   ["署名済みPSBTの読み取り", "Scan the signed PSBT"],
-  ["Signetの取引履歴を照会しています…", "Loading Signet transaction history…"],
+  ["Mutinynetの取引履歴を照会しています…", "Loading Mutinynet transaction history…"],
   ["受取アドレスのQRコード", "QR code for the receive address"],
   ["Signerで読み込んだSeedQRの公開情報を照合してください。", "Verify the public data from the SeedQR loaded on the signer."],
   ["HWWで取引内容を確認して署名し、署名済みPSBTをWalletカメラで読み取ります。", "Review and sign the transaction on the HWW, then scan the signed PSBT with the wallet camera."],
   ["送金内容を入力してPSBTを作成してください。", "Enter payment details and create a PSBT."],
-  ["取引をSignetに送信しました。TXIDからブロックエクスプローラーで確認できます。", "The transaction was sent to Signet. Open the TXID in a block explorer to check it."],
+  ["取引をMutinynetに送信しました。TXIDからブロックエクスプローラーで確認できます。", "The transaction was sent to Mutinynet. Open the TXID in a block explorer to check it."],
 
   ["ウォレットガイド", "Wallet guide"],
   ["この画面について", "About this screen"],
@@ -692,8 +694,8 @@ const translationPairs = [
   ["まずSignerで選択中のSeedQRを読み込み、HWWを準備してください。", "First, load the selected SeedQR on the signer to set up the HWW."],
   ["受取用のアドレスとQRを表示しています。", "The receive address and QR code are shown here."],
   ["確定UTXOを確認できます。送金には金額と手数料を満たす1件が必要です。", "Review confirmed UTXOs. One output must cover the amount and fee."],
-  ["Signetのデモ設定と安全上の注意を表示しています。", "Signet demo settings and safety information are shown here."],
-  ["SIGNET 送金ガイド", "SIGNET PAYMENT GUIDE"],
+  ["Mutinynetのデモ設定と安全上の注意を表示しています。", "Mutinynet demo settings and safety information are shown here."],
+  ["MUTINYNET 送金ガイド", "MUTINYNET PAYMENT GUIDE"],
   ["送金の流れ", "Payment flow"],
   ["次にすること", "What to do next"],
   ["この手順の操作例", "How this step looks"],
@@ -705,7 +707,7 @@ const translationPairs = [
   ["HWW準備", "Set up HWW"],
   ["送金内容", "Transaction"],
   ["HWW署名", "Sign on HWW"],
-  ["Signetへ送信", "Broadcast"],
+  ["Mutinynetへ送信", "Broadcast"],
   ["公開テストウォレットを選択", "Choose a public test wallet"],
   ["テストウォレット A", "Test wallet A"],
   ["テストウォレット B", "Test wallet B"],
@@ -726,18 +728,18 @@ const translationPairs = [
   ["ウォレットの公開情報を読み込みました。送金元アドレスと確定残高を確認します。", "Wallet public data is loaded. Check the source address and confirmed balance."],
   ["送金元アドレスの一致を確認しました。確定UTXOを照会しています。完了まで待ってください。", "The source address matches. Checking for confirmed UTXOs; please wait."],
   ["確定残高を取得できませんでした。ネットワーク接続を確認し、「残高を再確認」を押してください。", "Could not retrieve the confirmed balance. Check the network connection, then choose “Refresh balance”."],
-  ["この送金元アドレスには確定UTXOがありません。Signetテストコインを用意し、承認後に「残高を再確認」を押してください。", "This source address has no confirmed UTXOs. Fund it with Signet test coins, then choose “Refresh balance” after confirmation."],
-  ["confirmed UTXOがありません。送金元アドレスにSignetテストコインを用意し、承認後に残高を再確認してください。", "No confirmed UTXOs. Fund the source address with Signet test coins, then refresh the balance after confirmation."],
-  ["送金元アドレスと確定残高を確認し、「送金内容へ」を押してください。確定UTXOが0件なら、先にSignetテストコインを用意します。", "Check the source address and confirmed balance, then choose “Continue to payment”. If there are no confirmed UTXOs, fund it with Signet test coins first."],
+  ["この送金元アドレスには確定UTXOがありません。Mutinynetテストコインを用意し、承認後に「残高を再確認」を押してください。", "This source address has no confirmed UTXOs. Fund it with Mutinynet test coins, then choose “Refresh balance” after confirmation."],
+  ["confirmed UTXOがありません。送金元アドレスにMutinynetテストコインを用意し、承認後に残高を再確認してください。", "No confirmed UTXOs. Fund the source address with Mutinynet test coins, then refresh the balance after confirmation."],
+  ["送金元アドレスと確定残高を確認し、「送金内容へ」を押してください。確定UTXOが0件なら、先にMutinynetテストコインを用意します。", "Check the source address and confirmed balance, then choose “Continue to payment”. If there are no confirmed UTXOs, fund it with Mutinynet test coins first."],
   ["先にWalletの「Walletカメラを起動」を押します。次にHWWで「Scan PSBT」を選び、HWWカメラをWalletの動くQRへ向けてください。HWWに表示された送金先・金額・手数料を確認して署名します。", "Start the wallet camera first. On the HWW, choose “Scan PSBT” and point its camera at the animated QR in the wallet. Review the recipient, amount, and fee on the HWW, then sign."],
   ["HWWに表示された送金先・金額・手数料を確認し、ボタンで署名してください。署名済みQRがPCカメラの枠に入ると、Walletが自動で読み取り検証します。", "Review the recipient, amount, and fee on the HWW, then sign. The wallet will read and verify the signed QR when it enters the PC camera frame."],
-  ["署名済み取引の送金先・金額・手数料をもう一度確認してください。問題がなければ「signetへブロードキャスト」を押します。", "Review the signed transaction’s recipient, amount, and fee. If everything is correct, choose “Broadcast to Signet”."],
-  ["Signetへ送信しています。ネットワークの応答を待ってください。", "Broadcasting to Signet. Waiting for a network response."],
-  ["取引をSignetに送信しました。下のTXIDリンクからブロックエクスプローラーで確認できます。", "The transaction was sent to Signet. Open the TXID link below to view it in the block explorer."],
+  ["署名済み取引の送金先・金額・手数料をもう一度確認してください。問題がなければ「Mutinynetへブロードキャスト」を押します。", "Review the signed transaction’s recipient, amount, and fee. If everything is correct, choose “Broadcast to Mutinynet”."],
+  ["Mutinynetへ送信しています。ネットワークの応答を待ってください。", "Broadcasting to Mutinynet. Waiting for a network response."],
+  ["取引をMutinynetに送信しました。下のTXIDリンクからブロックエクスプローラーで確認できます。", "The transaction was sent to Mutinynet. Open the TXID link below to view it in the block explorer."],
   ["仮想AirGap取引 | bitwasm-signer-pico", "Virtual AirGap transaction | bitwasm-signer-pico"],
   ["画面上で仮想AirGap取引を体験", "Try a virtual AirGap transaction on screen"],
-  ["画面上のウォレットと署名器を操作し、PSBTの作成・署名からSignetへのテスト送金まで体験できます。", "Use the on-screen wallet and signer to create and sign a PSBT, then send a test transaction to Signet."],
-  ["このページはsignet専用です。公開デモウォレットは誰でも使えます。実際の価値があるコインや秘密鍵は絶対に使わないでください。UTXO照会とブロードキャストにはmempool.space signet APIを使います。", "This page is for Signet only. The public demo wallets are shared with everyone. Never use real coins or private keys. UTXO lookup and broadcast use the mempool.space Signet API."],
+  ["画面上のウォレットと署名器を操作し、PSBTの作成・署名からMutinynetへのテスト送金まで体験できます。", "Use the on-screen wallet and signer to create and sign a PSBT, then send a test transaction to Mutinynet."],
+  ["このページは、約30秒ごとにブロックができるsignet「Mutinynet」専用です。公開デモウォレットは誰でも使えます。実際の価値があるコインや秘密鍵は絶対に使わないでください。UTXO照会とブロードキャストにはmutinynet.comのAPIを使います。", "This page is only for Mutinynet, a signet with a block about every 30 seconds. The public demo wallets are shared with everyone. Never use real coins or private keys. UTXO lookup and broadcast use the mutinynet.com API."],
   ["表示言語", "Display language"],
   ["SeedQRを変更", "Change SeedQR"],
   ["SeedQR (Demo)", "SeedQR (Demo)"],
@@ -775,7 +777,8 @@ const translationPairs = [
   ["コピー", "Copy"],
   ["確定残高", "Confirmed balance"],
   ["SeedQR読み込み後に照会します", "Checked after the SeedQR is scanned"],
-  ["Signet残高を照会しています…", "Looking up Signet balance…"],
+  ["faucetで送金元アドレスに補充する（GitHubログインが必要）", "Fund the source address from the faucet (needs a GitHub login)"],
+  ["Mutinynet残高を照会しています…", "Looking up Mutinynet balance…"],
   ["残高を取得できませんでした", "Could not retrieve the balance."],
   ["署名器を起動しています。", "Starting the signer…"],
   ["送金内容へ", "Continue to payment"],
@@ -795,7 +798,7 @@ const translationPairs = [
   ["Walletカメラを起動", "Start wallet camera"],
   ["Walletの仮想カメラ映像", "Wallet virtual camera view"],
   ["4 / 4 · ブロードキャスト", "4 / 4 · BROADCAST"],
-  ["signetへブロードキャスト", "Broadcast to Signet"],
+  ["Mutinynetへブロードキャスト", "Broadcast to Mutinynet"],
   ["bitwasm-signer-pico ハードウェアウォレット", "bitwasm-signer-pico hardware wallet"],
   ["HWWカメラ 照射範囲", "HWW camera beam"],
   ["PCカメラ 照射範囲", "PC camera beam"],
@@ -869,7 +872,7 @@ const translationPairs = [
   ["testnet/signet 用の account tpub を入力してください。", "Enter an account tpub for testnet or Signet."],
   ["変更アドレスを導出できません。", "Could not derive the change address."],
   ["送金額と手数料をまかなえるUTXOが1件ありません。ウォレット側でコインをまとめてください。", "No single UTXO can cover the amount and fee. Consolidate coins in the wallet first."],
-  ["confirmed UTXO がありません。送金元アドレスにSignetテストコインを用意してください。", "No confirmed UTXOs. Fund the source address with Signet test coins."],
+  ["confirmed UTXO がありません。送金元アドレスにMutinynetテストコインを用意してください。", "No confirmed UTXOs. Fund the source address with Mutinynet test coins."],
   ["UTXOの残高が送金額と手数料に足りません。", "The UTXO balance is too small to cover the amount and fee."],
   ["URフレームをQRに変換できませんでした。", "Could not render the UR frame as a QR code."],
   ["取引データが途中で切れています。", "The transaction data is truncated."],
@@ -1171,7 +1174,7 @@ function pickUtxo(utxos, amount, oneOutputFee) {
   candidates.sort((a, b) => a.value - b.value);
   if (!candidates.length) {
     if (utxos.some(u => u.status?.confirmed === true)) throw new Error("送金額と手数料をまかなえるUTXOが1件ありません。ウォレット側でコインをまとめてください。");
-    throw new Error("confirmed UTXO がありません。送金元アドレスにSignetテストコインを用意してください。");
+    throw new Error("confirmed UTXO がありません。送金元アドレスにMutinynetテストコインを用意してください。");
   }
   return candidates[0];
 }
@@ -1443,7 +1446,7 @@ function selectDemoWallet(index, { automatic = false } = {}) {
   if (demoWalletsReady) {
     walletBalance.textContent = selected.balance === null ? "—" : formatSats(selected.balance);
     walletBalanceHint.textContent = selected.utxoCount === null
-      ? translateUiText("Signet残高を照会しています…", pageLanguage)
+      ? translateUiText("Mutinynet残高を照会しています…", pageLanguage)
       : translateUiText(`confirmed UTXO ${selected.utxoCount}件`, pageLanguage);
     void checkFunding(selected.address);
   }
@@ -1509,7 +1512,7 @@ function useDemoSeed() {
   seedSettingsStatus.textContent = translateUiText("公開デモSeedQRを使用中です。", pageLanguage);
   seedCanvas.hidden = false;
   walletBalance.textContent = "—";
-  walletBalanceHint.textContent = translateUiText("Signet残高を照会しています…", pageLanguage);
+  walletBalanceHint.textContent = translateUiText("Mutinynet残高を照会しています…", pageLanguage);
   setSeedCameraTarget("seed-qr");
   paintQr(selectedDemoWallet().seedqr, seedCanvas);
   setSuggestedDemoAmount();
@@ -1759,7 +1762,7 @@ function tableRow(cells) {
 }
 
 function explorerLink(txid, text) {
-  return Object.assign(document.createElement("a"), { href: "https://mempool.space/signet/tx/" + txid, target: "_blank", rel: "noreferrer", textContent: text });
+  return Object.assign(document.createElement("a"), { href: `${EXPLORER}/tx/${txid}`, target: "_blank", rel: "noreferrer", textContent: text });
 }
 
 function blockDate(status) {
@@ -1786,15 +1789,16 @@ function showOnboardingClip(name) {
 }
 
 function renderOnboarding() {
+  document.getElementById("faucet-hint").hidden = confirmedUtxoCount !== 0;
   const screen = walletScreens.find(item => !item.hidden)?.id;
   const done = [wallet && source, signerSeedLoaded || rawTransaction, activeTransaction || rawTransaction, rawTransaction, broadcasted].map(Boolean);
   const step = broadcasted ? 5 : done.indexOf(false) + 1;
   let instruction;
-  if (broadcasted) instruction = "取引をSignetに送信しました。TXIDからブロックエクスプローラーで確認できます。";
+  if (broadcasted) instruction = "取引をMutinynetに送信しました。TXIDからブロックエクスプローラーで確認できます。";
   else if (!wallet) instruction = seedMode === "demo" ? "デモウォレットの公開情報を読み込んでいます…" : "ウォレットのSeedQRを選択し、Signerで読み込んでください。";
   else if (!source) instruction = "ウォレットの公開情報から送金元アドレスを照合しています。";
   else if (rawTransaction) instruction = broadcastPending
-    ? "Signetへ送信しています。ネットワークの応答を待ってください。"
+    ? "Mutinynetへ送信しています。ネットワークの応答を待ってください。"
     : screen === "wallet-screen-tx" ? "送金先・金額・手数料を確認し、問題がなければ「Broadcast Transaction」を押してください。"
       : "署名済み取引です。取引タブで内容を確認してください。";
   else if (activeTransaction && screen === "wallet-screen-scan-signed") instruction = "Signerで署名済みPSBTを表示し、Walletカメラで読み取ってください。";
@@ -1807,10 +1811,10 @@ function renderOnboarding() {
   else if (screen === "wallet-screen-receive") instruction = "受取用のアドレスとQRを表示しています。";
   else if (screen === "wallet-screen-utxos") instruction = "確定UTXOを確認できます。送金には金額と手数料を満たす1件が必要です。";
   else if (screen === "wallet-screen-addresses") instruction = "このウォレットの受取アドレスとおつりアドレスです。";
-  else if (screen === "wallet-screen-settings") instruction = "Signetのデモ設定と安全上の注意を表示しています。";
+  else if (screen === "wallet-screen-settings") instruction = "Mutinynetのデモ設定と安全上の注意を表示しています。";
   else if (screen === "wallet-screen-address") {
     if (fundingLookupFailed) instruction = "確定残高を取得できませんでした。ネットワーク接続を確認し、「残高を再確認」を押してください。";
-    else if (confirmedUtxoCount === 0) instruction = "この送金元アドレスには確定UTXOがありません。Signetテストコインを用意し、承認後に「残高を再確認」を押してください。";
+    else if (confirmedUtxoCount === 0) instruction = "この送金元アドレスには確定UTXOがありません。Mutinynetテストコインを用意し、承認後に「残高を再確認」を押してください。";
     else if (!signerSeedLoaded) instruction = "まずSignerで選択中のSeedQRを読み込み、HWWを準備してください。";
     else instruction = "残高と取引履歴を確認できます。送金は「Send」から始めます。";
   } else if (screen === "wallet-screen-compose") instruction = signerSeedLoaded
@@ -2328,7 +2332,7 @@ async function checkFunding(address) {
   renderUtxos();
   void loadTransactionHistory(address);
   walletBalance.textContent = "—";
-  walletBalanceHint.textContent = translateUiText("Signet残高を照会しています…", pageLanguage);
+  walletBalanceHint.textContent = translateUiText("Mutinynet残高を照会しています…", pageLanguage);
   try {
     const response = await fetch(`${API}/address/${encodeURIComponent(address)}/utxo`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -2347,7 +2351,7 @@ async function checkFunding(address) {
     walletBalance.textContent = formatSats(balance);
     walletBalanceHint.textContent = `${count} confirmed UTXO`;
     if (source?.address === address) walletStatus.textContent = count ? `confirmed UTXO ${count}件を確認しました。送金内容を作成できます。` :
-      "confirmed UTXOがありません。送金元アドレスにSignetテストコインを用意し、承認後に残高を再確認してください。";
+      "confirmed UTXOがありません。送金元アドレスにMutinynetテストコインを用意し、承認後に残高を再確認してください。";
     renderOnboarding();
   } catch (error) {
     if (sourceInput.value.trim().toLowerCase() === address) {
@@ -2425,7 +2429,7 @@ async function loadSourceAddress() {
   createButton.disabled = true;
   refreshBalanceButton.disabled = true;
   walletBalance.textContent = "—";
-  walletBalanceHint.textContent = translateUiText("Signet残高を照会しています…", pageLanguage);
+  walletBalanceHint.textContent = translateUiText("Mutinynet残高を照会しています…", pageLanguage);
   if (!address) {
     sourceChecking = false;
     walletStatus.textContent = "送金元アドレスがありません。";
@@ -2646,7 +2650,7 @@ try {
     broadcastButton.disabled = true;
     broadcastPending = true;
     renderOnboarding();
-    broadcastStatus.textContent = "signetへブロードキャストしています…";
+    broadcastStatus.textContent = "Mutinynetへブロードキャストしています…";
     try {
       const response = await fetch(`${API}/tx`, {
         method: "POST",
@@ -2657,7 +2661,7 @@ try {
       if (!response.ok) throw new Error(`HTTP ${response.status}: ${resultText}`);
       if (!/^[0-9a-f]{64}$/i.test(resultText)) throw new Error(`予期しない応答: ${resultText}`);
       const link = document.createElement("a");
-      link.href = `https://mempool.space/signet/tx/${resultText}`;
+      link.href = `${EXPLORER}/tx/${resultText}`;
       link.textContent = resultText;
       link.target = "_blank";
       link.rel = "noreferrer";
