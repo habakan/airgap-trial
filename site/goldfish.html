@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goldfish signer</title>
+<style>
+  :root { color-scheme:light dark; }
+  body { margin:0; background:transparent; }
+  .case { box-sizing:border-box; width:228px; height:330px; padding:18px 18px 0; border-radius:16px; background:linear-gradient(#f58a3c,#e0702a); box-shadow:inset 0 1px 0 #ffffff66; }
+  .glass { padding:6px 6px 42px; border-radius:8px; background:#0b0c0f; }
+  #lcd { display:block; width:180px; height:240px; touch-action:none; cursor:pointer; background:#000; }
+</style>
+</head>
+<body>
+<div class="case"><div class="glass"><canvas id="lcd" width="240" height="320" aria-label="Goldfish touch screen"></canvas></div></div>
+<script src="goldfish/signer.js"></script>
+<script>
+// Runs Goldfish's firmware as its own web/sim.js does, but with a real camera stream in place of the sample pictures
+const canvas = document.getElementById("lcd"), ctx = canvas.getContext("2d"), image = ctx.createImageData(240, 320);
+const grab = Object.assign(document.createElement("canvas"), { width: 640, height: 480 });
+const grabCtx = grab.getContext("2d", { willReadFrequently: true });
+const video = Object.assign(document.createElement("video"), { muted: true, playsInline: true });
+const UI_WALLET = 2;  // UiScreen in Goldfish's src/app/ui.h: the home screen once a seed is loaded
+let stream = null, feedTimer = 0, session = 0, seedLoaded = false;
+
+function stopCamera() {
+  session++;
+  clearInterval(feedTimer);
+  stream?.getTracks().forEach(track => track.stop());
+  stream = null;
+}
+
+async function startCamera() {
+  stopCamera();
+  const mine = session;
+  const opened = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "environment" } });
+  if (mine !== session) { opened.getTracks().forEach(track => track.stop()); return; }
+  stream = video.srcObject = opened;
+  await video.play().catch(() => {});
+  if (mine !== session) return;
+  feedTimer = setInterval(() => {
+    grabCtx.drawImage(video, 0, 0, 640, 480);
+    const rgba = grabCtx.getImageData(0, 0, 640, 480).data, pointer = M._web_camera_buffer(640, 480);
+    if (!pointer) return;
+    for (let i = 0, j = 0; j < rgba.length; i++, j += 4)
+      M.HEAPU8[pointer + i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8;
+    M._web_camera_set(640, 480);
+  }, 100);
+}
+
+const M = {
+  locateFile: path => "goldfish/" + path,
+  showSample: startCamera,
+  stopSample: stopCamera,
+  onReboot: () => location.reload(),
+  onFlush() {
+    const pixels = new Uint16Array(M.HEAPU16.buffer, M._web_framebuffer(), 240 * 320), out = image.data;
+    for (let i = 0, j = 0; i < pixels.length; i++, j += 4) {
+      const c = pixels[i];
+      out[j] = (c >> 11) << 3; out[j + 1] = ((c >> 5) & 63) << 2; out[j + 2] = (c & 31) << 3; out[j + 3] = 255;
+    }
+    ctx.putImageData(image, 0, 0);
+    if (!seedLoaded && M.__Z10ui_currentv() === UI_WALLET) {
+      seedLoaded = true;
+      dispatchEvent(new Event("goldfish:seed"));
+    }
+  },
+};
+
+function touch(event, down) {
+  if (!M._web_touch) return;
+  const rect = canvas.getBoundingClientRect();
+  const clamp = (value, max) => Math.max(0, Math.min(max, Math.round(value)));
+  M._web_touch(clamp((event.clientX - rect.left) * 240 / rect.width, 239), clamp((event.clientY - rect.top) * 320 / rect.height, 319), down ? 1 : 0);
+}
+let pressed = false;
+canvas.addEventListener("pointerdown", event => { pressed = true; canvas.setPointerCapture(event.pointerId); touch(event, true); });
+canvas.addEventListener("pointermove", event => { if (pressed) touch(event, true); });
+for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, event => { pressed = false; touch(event, false); });
+Signer(M);
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Try an air-gapped Bitcoin transaction in the browser, on signet, with a public test seed. Never use it for coins with value.
 
-**[Open the trial](https://habakan.github.io/airgap-trial/)** · [with BitHanko](https://habakan.github.io/airgap-trial/?signer=bit-hanko)
+**[Open the trial](https://habakan.github.io/airgap-trial/)** · [with BitHanko](https://habakan.github.io/airgap-trial/?signer=bit-hanko) · [with Goldfish](https://habakan.github.io/airgap-trial/?signer=goldfish)
 
 | Pico | BitHanko |
 |---|---|
@@ -10,7 +10,9 @@ Try an air-gapped Bitcoin transaction in the browser, on signet, with a public t
 
 Both walkthroughs stop before broadcasting, and play at 1.5× speed.
 
-The page is a demo wallet with a signer beside it, either Pico or BitHanko. The two exchange the transaction only as QR codes. The BitHanko demo itself is not modified: the page answers its camera request with whatever part of the wallet's QR is inside the phone's aiming frame, and decodes the signed QR it displays.
+The page is a demo wallet with a signer beside it: Pico, BitHanko or [Goldfish](https://goldfish.getalby.com/), Alby's signer. The two exchange the transaction only as QR codes. The BitHanko demo itself is not modified: the page answers its camera request with whatever part of the wallet's QR is inside the phone's aiming frame, and decodes the signed QR it displays.
+
+Goldfish runs its own unmodified firmware, built for the browser from Alby's repository. `site/goldfish.html` replaces the page that Goldfish ships for it, so that the camera sees the wallet instead of sample pictures. The case is redrawn, and this trial is not affiliated with Alby. Real Goldfish and BitHanko cameras face away from the screen; here the camera looks to the left.
 
 The wallet exchanges and checks PSBTs with Sparrow's own code. Sparrow's libraries, drongo at the commit Sparrow 2.5.7 uses and hummingbird 1.7.6, are compiled from Java to WebAssembly with TeaVM. They split the PSBT into the animated QR, reassemble the signed one, and verify its signatures before the page offers to broadcast. The rest of the wallet is not Sparrow: building the transaction, the camera and the screens belong to this page. Taproot signatures are not supported, because drongo verifies them with a native library.
 
@@ -24,13 +26,14 @@ The wallet's layout, labels and signing steps follow Sparrow 2.5.7, so what you 
 | `sparrow-core` | Builds Sparrow's libraries for the browser, with stand-ins for the few Java classes TeaVM lacks |
 | `vendor/drongo` | Sparrow's Bitcoin library |
 | `vendor/bitwasm-signer-pico` | Firmware built for the browser, embedded as the signer |
-| `vendor/bit-hanko` | The BitHanko testnet demo, embedded as the other signer |
+| `vendor/bit-hanko` | The BitHanko testnet demo, embedded as another signer |
+| `vendor/goldfish`, `site/goldfish.html` | Goldfish's firmware, and the page that runs it here |
 
 Only testnet builds belong in `dist`. The installable BitHanko web app stays out, because it holds real seeds.
 
 ## Build
 
-Needs Emscripten, Rust through rustup, CMake, Ninja, uv, pnpm, Node 22 or later, JDK 25 and Maven.
+Needs Emscripten, Rust through rustup, CMake, Ninja, uv, pnpm, Node 22 or later, JDK 25, Maven and GNU Make 4 (on macOS, `brew install make`).
 
 ```sh
 git clone --recurse-submodules --shallow-submodules https://github.com/habakan/airgap-trial
