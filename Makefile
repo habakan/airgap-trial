@@ -24,7 +24,7 @@ core:
 	find $(CORE)/drongo -name '*.java' ! -name Drongo.java -exec perl -pi -e 's/org\.slf4j\.Logger/trial.log.Logger/; \
 	  s/(\w+)\.writeBytes\((.*)\);/{ byte[] w = $$2; $$1.write(w, 0, w.length); }/' {} +
 	$(MVN) -q -B -f sparrow-core/pom.xml process-classes
-	node sparrow-core/test.mjs
+	cd sparrow-core && node test.mjs
 
 dist: pico hanko core
 	rm -rf dist && mkdir -p dist/bit-hanko
